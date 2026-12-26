@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeOS Daily Hub — Personal Tracker</title>
+    <!-- PWA Manifest & Mobile App Meta Tags -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="LifeOS Daily Hub">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        /* Hide scrollbars cleanly on horizontal day tabs */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row selection:bg-emerald-500/30 selection:text-emerald-200">
+​
+    <!-- Sidebar Navigation (Desktop) -->
+    <aside class="hidden md:flex md:flex-col md:w-64 bg-slate-900/80 border-r border-slate-800/80 shrink-0 sticky top-0 h-screen">
+        <div class="p-6 border-b border-slate-800/80 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/50">
+                <i data-lucide="activity" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-base font-bold tracking-tight text-white">LifeOS Daily Hub</h1>
+                <p class="text-[11px] text-slate-400">Personal Tracker PWA</p>
+            </div>
+        </div>
+​
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+            <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-emerald-600/15 text-emerald-400 border border-emerald-500/20">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+            </button>
+            <button data-tab="habits" onclick="switchTab('habits')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Habits
+            </button>
+            <button data-tab="chores" onclick="switchTab('chores')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Chores
+            </button>
+            <button data-tab="fitness" onclick="switchTab('fitness')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent">
+                <i data-lucide="dumbbell" class="w-4 h-4"></i> Fitness Hub
+            </button>
+            <button data-tab="weight" onclick="switchTab('weight')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent">
+                <i data-lucide="gauge" class="w-4 h-4"></i> Weight Log
+            </button>
+            <button data-tab="manage" onclick="switchTab('manage')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent">
+                <i data-lucide="sliders" class="w-4 h-4"></i> Manage Lists
+            </button>
+​
+            <!-- Yearly Workout & Perfect Day Streak Counters -->
+            <div class="pt-4 mt-4 border-t border-slate-800/80 space-y-2.5">
+                <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i> Habits
+                        </span>
+                        <span id="side-habits-count" class="font-bold text-emerald-400">0 / 150</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="side-habits-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="text-[10px] text-slate-400 flex items-center justify-between">
+                        <span>Current Streak</span>
+                        <span id="side-habits-streak" class="font-semibold text-emerald-300">0 days</span>
+                    </div>
+                </div>
+​
+                <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i> Chores
+                        </span>
+                        <span id="side-chores-count" class="font-bold text-indigo-400">0 / 150</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="side-chores-bar" class="h-full bg-indigo-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="text-[10px] text-slate-400 flex items-center justify-between">
+                        <span>Current Streak</span>
+                        <span id="side-chores-streak" class="font-semibold text-indigo-300">0 days</span>
+                    </div>
+                </div>
+​
+                <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i data-lucide="dumbbell" class="w-3.5 h-3.5 text-amber-400"></i> Workouts
+                        </span>
+                        <span id="side-wo-count" class="font-bold text-amber-400">0 / 150</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="side-wo-bar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="text-[10px] text-slate-400 flex items-center justify-between">
+                        <span>Current Streak</span>
+                        <span id="side-wo-streak" class="font-semibold text-amber-300">0 days</span>
+                    </div>
+                </div>
+​
+                <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i data-lucide="gauge" class="w-3.5 h-3.5 text-cyan-400"></i> Weigh-Ins
+                        </span>
+                        <span id="side-bw-count" class="font-bold text-cyan-400">0 / 150</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="side-bw-bar" class="h-full bg-cyan-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="text-[10px] text-slate-400 flex items-center justify-between">
+                        <span>Current Streak</span>
+                        <span id="side-bw-streak" class="font-semibold text-cyan-300">0 days</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+​
+        <div class="p-4 border-t border-slate-800/80 space-y-2">
+            <button onclick="exportCSVBackup()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-xs font-semibold transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV Backup
+            </button>
+            <button onclick="resetToSampleData()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-950/40 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-800/60 text-xs font-medium transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Sample Data
+            </button>
+            <div class="flex items-center justify-between pt-2 px-1">
+                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                    <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="sync-text">Saved on Device</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+​
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
+        <!-- Mobile Top Bar -->
+        <header class="md:hidden sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800/80 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                    <i data-lucide="activity" class="w-4 h-4 text-white"></i>
+                </div>
+                <span class="text-sm font-bold text-white">LifeOS Daily Hub</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="exportCSVBackup()" class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300" title="Export CSV">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                </button>
+                <button onclick="resetToSampleData()" class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400" title="Reset Data">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+​
+        <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+​
+            <!-- ================= DASHBOARD VIEW ================= -->
+            <section id="view-dashboard" class="tab-view space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                        <h2 id="dashboard-greeting" class="text-2xl font-bold tracking-tight text-white">Good day!</h2>
+                        <p id="dashboard-date" class="text-sm text-slate-400 mt-0.5"></p>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-slate-400 md:hidden">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Saved locally on device</span>
+                    </div>
+                </div>
+​
+                <!-- Summary Metric Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today's Habits</span>
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-white" id="dash-habits-stat">0/0</div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="dash-habits-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+​
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today's Chores</span>
+                            <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-white" id="dash-chores-stat">0/0</div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="dash-chores-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+​
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Workouts Today</span>
+                            <i data-lucide="dumbbell" class="w-4 h-4 text-amber-400"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-white" id="dash-workouts-stat">0 sets</div>
+                        <p class="text-xs text-slate-400" id="dash-workouts-vol">0 lbs volume</p>
+                    </div>
+​
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Latest Weight</span>
+                            <i data-lucide="gauge" class="w-4 h-4 text-cyan-400"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-white" id="dash-weight-stat">—</div>
+                        <p class="text-xs text-slate-400" id="dash-weight-avg">No entries yet</p>
+                    </div>
+                </div>
+​
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-white">Today's Habit Focus</h3>
+                            <button onclick="switchTab('habits')" class="text-xs font-medium text-emerald-400 hover:text-emerald-300">Open Habits →</button>
+                        </div>
+                        <div id="dash-habits-preview" class="space-y-2 text-sm text-slate-400"></div>
+                    </div>
+​
+                    <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-white">Today's Chore Focus</h3>
+                            <button onclick="switchTab('chores')" class="text-xs font-medium text-indigo-400 hover:text-indigo-300">Open Chores →</button>
+                        </div>
+                        <div id="dash-chores-preview" class="space-y-2 text-sm text-slate-400"></div>
+                    </div>
+                </div>
+​
+                <!-- Daily Meal Log -->
+                <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="utensils" class="w-4 h-4 text-amber-400"></i> Daily Meal Log
+                        </h3>
+                        <span id="dash-meals-stat" class="text-xs font-semibold text-amber-400">0/4 logged</span>
+                    </div>
+                    <div id="dash-meals-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                </div>
+            </section>
+​
+            <!-- ================= HABITS VIEW ================= -->
+            <section id="view-habits" class="tab-view hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight text-white">Weekly Habits</h2>
+                        <div class="flex items-center gap-2 mt-1">
+                            <button onclick="changeWeek(-1)" class="p-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                            <span id="week-label" class="text-xs font-medium text-slate-300 min-w-[130px] text-center"></span>
+                            <button onclick="changeWeek(1)" class="p-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    <button onclick="openHabitModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-950/40 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Habit
+                    </button>
+                </div>
+​
+                <!-- Day Tabs -->
+                <div id="habit-day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+​
+                <!-- Selected Day Progress Card -->
+                <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 id="selected-habit-day-title" class="text-base font-bold text-white"></h3>
+                            <p id="selected-habit-day-meta" class="text-xs text-slate-400 mt-0.5"></p>
+                        </div>
+                        <span id="selected-habit-day-pct" class="text-sm font-bold text-emerald-400"></span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="selected-habit-day-bar" class="h-full rounded-full transition-all duration-500 bg-emerald-500" style="width: 0%"></div>
+                    </div>
+                </div>
+​
+                <!-- Habits List -->
+                <div id="selected-day-habits-list" class="space-y-2.5"></div>
+            </section>
+​
+            <!-- ================= CHORES VIEW ================= -->
+            <section id="view-chores" class="tab-view hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight text-white">Household Chores</h2>
+                        <div class="flex items-center gap-2 mt-1">
+                            <button onclick="changeWeek(-1)" class="p-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                            <span id="chore-week-label" class="text-xs font-medium text-slate-300 min-w-[130px] text-center"></span>
+                            <button onclick="changeWeek(1)" class="p-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    <button onclick="openChoreModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-lg shadow-indigo-950/40 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Chore
+                    </button>
+                </div>
+​
+                <!-- Day Tabs -->
+                <div id="chore-day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+​
+                <!-- Selected Day Progress Card -->
+                <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 id="selected-chore-day-title" class="text-base font-bold text-white"></h3>
+                            <p id="selected-chore-day-meta" class="text-xs text-slate-400 mt-0.5"></p>
+                        </div>
+                        <span id="selected-chore-day-pct" class="text-sm font-bold text-indigo-400"></span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="selected-chore-day-bar" class="h-full rounded-full transition-all duration-500 bg-indigo-500" style="width: 0%"></div>
+                    </div>
+                </div>
+​
+                <!-- Chores List -->
+                <div id="selected-day-chores-list" class="space-y-2.5"></div>
+            </section>
+​
+            <!-- ================= FITNESS HUB VIEW ================= -->
+            <section id="view-fitness" class="tab-view hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight text-white">Fitness Hub</h2>
+                        <p class="text-sm text-slate-400 mt-0.5">Build your own workout database & log sets with PR tracking.</p>
+                    </div>
+                    <button onclick="openExerciseModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-lg shadow-emerald-950/40 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Exercise to Day
+                    </button>
+                </div>
+​
+                <!-- Day Routine Card -->
+                <div class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 id="fitness-routine-title" class="text-base font-bold text-white flex items-center gap-2"></h3>
+                            <p id="fitness-routine-meta" class="text-xs text-slate-400 mt-0.5"></p>
+                        </div>
+                        <div id="fitness-day-tabs" class="grid grid-cols-7 gap-1 w-full sm:w-auto"></div>
+                    </div>
+                    <div id="fitness-routine-list" class="space-y-3"></div>
+                </div>
+​
+                <!-- Quick Manual Workout Logger -->
+                <div id="workout-logger-card" class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i> Log Exercise
+                    </h3>
+                    <form onsubmit="handleWorkoutSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                        <div class="lg:col-span-2">
+                            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Exercise</label>
+                            <select id="wo-exercise-select" onchange="onExerciseSelectChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                            <input type="text" id="wo-exercise-custom" placeholder="Enter exercise name" class="hidden mt-2 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date</label>
+                            <input type="date" id="wo-date" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Weight (lbs)</label>
+                            <input type="number" id="wo-weight" min="0" step="0.5" value="0" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Reps</label>
+                            <input type="number" id="wo-reps" min="1" value="10" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">Log Set</button>
+                        </div>
+                        <input type="hidden" id="wo-split" value="Custom / General">
+                        <input type="hidden" id="wo-sets" value="1">
+                        <div class="sm:col-span-2 lg:col-span-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                            <span class="text-slate-400">Muscle Split: <strong id="wo-split-display" class="text-emerald-400"></strong></span>
+                            <input type="text" id="wo-notes" placeholder="Optional notes..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </form>
+                </div>
+​
+                <!-- Muscle Group Volume Tracker & Visual Body Map -->
+                <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="target" class="w-4 h-4 text-emerald-400"></i> Today's Muscle Group Sets Tracker
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Live set count per muscle based on exercises logged today.</p>
+                        </div>
+                        <span id="muscle-tracker-total" class="text-xs font-semibold text-emerald-400">0 total sets today</span>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                        <!-- Visual Front/Back Body Map SVG with Pointers -->
+                        <div class="w-full flex justify-center bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 overflow-x-auto">
+                            <svg id="body-map-svg" viewBox="0 0 420 280" class="w-full max-w-md h-auto text-slate-300">
+                                <!-- Front View Figure -->
+                                <text x="105" y="18" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">FRONT</text>
+                                <circle cx="105" cy="40" r="13" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                                <rect id="bm-front-delts" x="78" y="56" width="12" height="14" rx="4" fill="#1e293b" stroke="#475569"/>
+                                <rect id="bm-side-delts" x="120" y="56" width="12" height="14" rx="4" fill="#1e293b" stroke="#475569"/>
+                                <rect id="bm-chest" x="90" y="56" width="30" height="24" rx="5" fill="#1e293b" stroke="#475569"/>
+                                <rect id="bm-core" x="92" y="83" width="26" height="36" rx="4" fill="#1e293b" stroke="#475569"/>
+                                <rect id="bm-biceps" x="74" y="72" width="10" height="26" rx="4" fill="#1e293b" stroke="#475569"/>
+                                <rect x="126" y="72" width="10" height="26" rx="4" fill="#1e293b" stroke="#475569" class="bm-biceps-sync"/>
+                                <rect id="bm-forearms" x="72" y="100" width="9" height="24" rx="3" fill="#1e293b" stroke="#475569"/>
+                                <rect x="129" y="100" width="9" height="24" rx="3" fill="#1e293b" stroke="#475569" class="bm-forearms-sync"/>
+                                <rect id="bm-quads" x="88" y="123" width="15" height="48" rx="5" fill="#1e293b" stroke="#475569"/>
+                                <rect x="107" y="123" width="15" height="48" rx="5" fill="#1e293b" stroke="#475569" class="bm-quads-sync"/>
+                                <rect x="89" y="175" width="12" height="40" rx="4" fill="#1e293b" stroke="#475569"/>
+                                <rect x="109" y="175" width="12" height="40" rx="4" fill="#1e293b" stroke="#475569"/>
+​
+                                <!-- Front Pointers -->
+                                <line x1="84" y1="62" x2="48" y2="54" stroke="#64748b" stroke-width="1"/>
+                                <text x="45" y="57" text-anchor="end" fill="#cbd5e1" font-size="9">Delts <tspan id="pt-delts" fill="#10b981" font-weight="700">0</tspan></text>
+                                <line x1="105" y1="68" x2="162" y2="62" stroke="#64748b" stroke-width="1"/>
+                                <text x="165" y="65" fill="#cbd5e1" font-size="9">Chest <tspan id="pt-chest" fill="#10b981" font-weight="700">0</tspan></text>
+                                <line x1="78" y1="84" x2="48" y2="86" stroke="#64748b" stroke-width="1"/>
+                                <text x="45" y="89" text-anchor="end" fill="#cbd5e1" font-size="9">Biceps <tspan id="pt-biceps" fill="#10b981" font-weight="700">0</tspan></text>
+                                <line x1="110" y1="102" x2="162" y2="104" stroke="#64748b" stroke-width="1"/>
+                                <text x="165" y="107" fill="#cbd5e1" font-size="9">Core <tspan id="pt-core" fill="#10b981" font-weight="700">0</tspan></text>
+                                <line x1="76" y1="114" x2="48" y2="120" stroke="#64748b" stroke-width="1"/>
+                                <text x="45" y="123" text-anchor="end" fill="#cbd5e1" font-size="9">Forearm <tspan id="pt-forearms" fill="#10b981" font-weight="700">0</tspan></text>
+                                <line x1="94" y1="150" x2="48" y2="156" stroke="#64748b" stroke-width="1"/>
+                                <text x="45" y="159" text-anchor="end" fill="#cbd5e1" font-size="9">Quads <tspan id="pt-quads" fill="#10b981" font-weight="700">0</tspan></text>
+​
+                                <!-- Back View Figure -->
+                                <text x="315" y="18" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">BACK</text>
+                                <circle cx="315" cy="40" r="13" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+                                <rect id="bm-rear-delts" x="288" y="56" width="12" height="14" rx="4" fill="#1e293b" stroke="#475569"/>
+                                <rect x="330" y="56" width="12" height="14" rx="4" fill="#1e293b" stroke="#475569" class="bm-rear-sync"/>
+                                <rect id="bm-back" x="300" y="56" width="30" height="36" rx="5" fill="#1e293b" stroke="#475569"/>
+                                <rect id="bm-triceps" x="284" y="72" width="10" height="26" rx="4" fill="#1e293b" stroke="#475569"/>
+                                <rect x="336" y="72" width="10" height="26" rx="4" fill="#1e293b" stroke="#475569" class="bm-triceps-sync"/>
+                                <rect id="bm-glutes" x="298" y="95" width="34" height="24" rx="6" fill="#1e293b" stroke="#475569"/>
+                                <rect id="bm-hamstrings" x="298" y="123" width="15" height="48" rx="5" fill="#1e293b" stroke="#475569"/>
+                                <rect x="317" y="123" width="15" height="48" rx="5" fill="#1e293b" stroke="#475569" class="bm-hamstrings-sync"/>
+                                <rect id="bm-calves" x="299" y="175" width="12" height="40" rx="4" fill="#1e293b" stroke="#475569"/>
+                                <rect x="319" y="175" width="12" height="40" rx="4" fill="#1e293b" stroke="#475569" class="bm-calves-sync"/>
+​
+                                <!-- Back Pointers -->
+                                <line x1="322" y1="72" x2="365" y2="66" stroke="#64748b" stroke-width="1"/>
+                                <text x="368" y="69" fill="#cbd5e1" font-size="9">Back <tspan id="pt-back" fill="#10b981" font-weight="700">0</tspan></text>
+                                <line x1="288" y1="84" x2="256" y2="86" stroke="#64748b" stroke-width="1"/>
+                                <text x="253" y="89" text-anchor="end" fill="#cbd5e1" font-size="9">Triceps <tspan id="pt-triceps" fill="#10b981" font-weight="700">0</tspan></text>
+                                <line x1="328" y1="108" x2="365" y2="108" stroke="#64748b" stroke-width="1"/>
+                                <text x="368" y="111" fill="#cbd5e1" font-size="9">Glutes <tspan id="pt-glutes" fill="#10b981" font-weight="700">0</tspan></text>
+                                <line x1="328" y1="148" x2="365" y2="152" stroke="#64748b" stroke-width="1"/>
+                                <text x="368" y="155" fill="#cbd5e1" font-size="9">Hams <tspan id="pt-hamstrings" fill="#10b981" font-weight="700">0</tspan></text>
+                                <line x1="328" y1="194" x2="365" y2="196" stroke="#64748b" stroke-width="1"/>
+                                <text x="368" y="199" fill="#cbd5e1" font-size="9">Calves <tspan id="pt-calves" fill="#10b981" font-weight="700">0</tspan></text>
+                            </svg>
+                        </div>
+                        <!-- Breakdown List -->
+                        <div id="muscle-breakdown-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                    </div>
+                </div>
+            </section>
+​
+            <!-- ================= WEIGHT LOG VIEW ================= -->
+            <section id="view-weight" class="tab-view hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-white">Weight Log</h2>
+                    <p class="text-sm text-slate-400 mt-0.5">Track daily weigh-ins and percentage change over time.</p>
+                </div>
+​
+                <!-- Log Weight Form -->
+                <form onsubmit="handleWeightSubmit(event)" class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                        <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date</label>
+                        <input type="date" id="bw-date" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Weight (lbs)</label>
+                        <input type="number" id="bw-weight" step="0.1" min="50" max="600" placeholder="180.0" required class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">Add Weight</button>
+                </form>
+​
+                <!-- Chart Card -->
+                <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Body Weight Trend</h3>
+                            <span id="bw-delta-label" class="text-xs text-slate-400"></span>
+                        </div>
+                        <div id="bw-range-tabs" class="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
+                            <button type="button" onclick="setWeightRange(30)" data-range="30" class="bw-range-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-emerald-600 text-white">30D</button>
+                            <button type="button" onclick="setWeightRange(90)" data-range="90" class="bw-range-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition text-slate-400 hover:text-white">3M</button>
+                            <button type="button" onclick="setWeightRange(180)" data-range="180" class="bw-range-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition text-slate-400 hover:text-white">6M</button>
+                            <button type="button" onclick="setWeightRange(270)" data-range="270" class="bw-range-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition text-slate-400 hover:text-white">9M</button>
+                            <button type="button" onclick="setWeightRange(365)" data-range="365" class="bw-range-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition text-slate-400 hover:text-white">1Y</button>
+                        </div>
+                    </div>
+                    <div class="relative w-full h-64">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                </div>
+​
+                <!-- Recent Weigh-Ins (Last 30 Entries) -->
+                <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white">Recent Weigh-Ins (Last 30 Entries)</h3>
+                        <span id="bw-history-count" class="text-xs text-slate-400">0 entries</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                                    <th class="py-2 px-3">Date</th>
+                                    <th class="py-2 px-3">Weight</th>
+                                    <th class="py-2 px-3">% Change</th>
+                                    <th class="py-2 px-3 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bw-history-body" class="divide-y divide-slate-800/60"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+​
+            <!-- ================= MANAGE LISTS & EXERCISE DB VIEW ================= -->
+            <section id="view-manage" class="tab-view hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-white">Manage Lists & Muscle Database</h2>
+                    <p class="text-sm text-slate-400 mt-0.5">Customize your habit categories, chore zones, and build exercises with exact muscle checkboxes.</p>
+                </div>
+​
+                <!-- Existing Habits & Chores Managers (with Easy Day Scheduling) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Existing Habits -->
+                    <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i> Habits Schedule
+                            </h3>
+                            <button type="button" onclick="openHabitModal()" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300">+ Add Habit</button>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Toggle day buttons to choose which days each habit appears.</p>
+                        <div id="manage-habits-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+                    </div>
+​
+                    <!-- Existing Chores + Quick Day Switcher -->
+                    <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i> Chores Schedule
+                            </h3>
+                            <button type="button" onclick="openChoreModal()" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300">+ Add Chore</button>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Tap a day button on any chore to reschedule it instantly.</p>
+                        <div id="manage-chores-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+​
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Habit Categories Manager -->
+                    <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i data-lucide="tag" class="w-4 h-4 text-emerald-400"></i> Habit Categories
+                        </h3>
+                        <form onsubmit="addHabitCategory(event)" class="flex gap-2">
+                            <input type="text" id="new-habit-cat" placeholder="e.g., Nutrition" required class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Add</button>
+                        </form>
+                        <div id="manage-habit-cats-list" class="flex flex-wrap gap-2"></div>
+                    </div>
+​
+                    <!-- Chore Zones Manager -->
+                    <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i data-lucide="home" class="w-4 h-4 text-indigo-400"></i> Chore Zones
+                        </h3>
+                        <form onsubmit="addChoreZone(event)" class="flex gap-2">
+                            <input type="text" id="new-chore-zone" placeholder="e.g., Garage" required class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Add</button>
+                        </form>
+                        <div id="manage-chore-zones-list" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+​
+                <!-- Exercise Database Builder with Muscle Checkboxes -->
+                <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
+                    <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="dumbbell" class="w-4 h-4 text-amber-400"></i> Add Exercise to Database (Select Muscles)
+                    </h3>
+                    <form onsubmit="saveDbExercise(event)" class="space-y-4">
+                        <input type="hidden" id="db-ex-original-name" value="">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="db-ex-name" required placeholder="Exercise name (e.g., Lateral Raise)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <input type="text" id="db-ex-primary" placeholder="Primary Muscle" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <input type="text" id="db-ex-notes" placeholder="Note/Cue (Optional)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Check All Targeted Muscles / Heads</label>
+                            <div id="db-muscle-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="submit" id="db-ex-submit-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Save Exercise to Database</button>
+                            <button type="button" id="db-ex-cancel-btn" onclick="cancelEditDbExercise()" class="hidden px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium">Cancel</button>
+                        </div>
+                    </form>
+                    <div class="pt-3 border-t border-slate-800/80">
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Current Exercise Library</h4>
+                        <div id="manage-exercise-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+​
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-800 grid grid-cols-6 px-1 py-1.5">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium text-emerald-400">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i> Home
+        </button>
+        <button data-tab="habits" onclick="switchTab('habits')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium text-slate-400">
+            <i data-lucide="check-circle-2" class="w-4 h-4 mb-0.5"></i> Habits
+        </button>
+        <button data-tab="chores" onclick="switchTab('chores')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium text-slate-400">
+            <i data-lucide="sparkles" class="w-4 h-4 mb-0.5"></i> Chores
+        </button>
+        <button data-tab="fitness" onclick="switchTab('fitness')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium text-slate-400">
+            <i data-lucide="dumbbell" class="w-4 h-4 mb-0.5"></i> Fit
+        </button>
+        <button data-tab="weight" onclick="switchTab('weight')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium text-slate-400">
+            <i data-lucide="gauge" class="w-4 h-4 mb-0.5"></i> Wt
+        </button>
+        <button data-tab="manage" onclick="switchTab('manage')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium text-slate-400">
+            <i data-lucide="sliders" class="w-4 h-4 mb-0.5"></i> Edit
+        </button>
+    </nav>
+​
+    <!-- ================= MODALS ================= -->
+​
+    <!-- Habit Modal -->
+    <div id="habit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="habit-modal-title" class="text-base font-bold text-white">Add Habit</h3>
+                <button onclick="closeHabitModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveHabitModal(event)" class="space-y-3">
+                <input type="hidden" id="habit-id-input">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Habit Name</label>
+                    <input type="text" id="habit-name-input" required placeholder="e.g., Brush teeth" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Category</label>
+                        <select id="habit-cat-input" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Health">Health</option>
+                            <option value="Fitness">Fitness</option>
+                            <option value="Mind">Mind</option>
+                            <option value="Recovery">Recovery</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Est. Mins</label>
+                        <input type="number" id="habit-mins-input" min="1" value="5" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeHabitModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Save Habit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+​
+    <!-- Chore Modal -->
+    <div id="chore-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="chore-modal-title" class="text-base font-bold text-white">Add Chore</h3>
+                <button onclick="closeChoreModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveChoreModal(event)" class="space-y-3">
+                <input type="hidden" id="chore-id-input">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Chore Name</label>
+                    <input type="text" id="chore-name-input" required placeholder="e.g., Wipe kitchen counters" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Zone</label>
+                        <select id="chore-zone-input" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Kitchen">Kitchen</option>
+                            <option value="Bathroom">Bathroom</option>
+                            <option value="Living Room">Living Room</option>
+                            <option value="Bedroom">Bedroom</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Day</label>
+                        <select id="chore-day-input" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option>Sunday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                            <option>Thursday</option><option>Friday</option><option>Saturday</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Est. Mins</label>
+                        <input type="number" id="chore-mins-input" min="1" value="10" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeChoreModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Save Chore</button>
+                </div>
+            </form>
+        </div>
+    </div>
+​
+    <!-- Exercise Builder Modal -->
+    <div id="exercise-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="exercise-modal-title" class="text-base font-bold text-white">Add Exercise</h3>
+                <button onclick="closeExerciseModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveExerciseModal(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Exercise Name</label>
+                    <input type="text" id="ex-name-input" required placeholder="e.g., Incline Dumbbell Press" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Primary Muscle</label>
+                        <input type="text" id="ex-primary-input" placeholder="Chest" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Secondary</label>
+                        <input type="text" id="ex-secondary-input" placeholder="Triceps, Front Delts" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Target Sets</label>
+                        <input type="number" id="ex-sets-input" min="1" value="3" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Target Reps</label>
+                        <input type="number" id="ex-reps-input" min="1" value="10" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Target lbs</label>
+                        <input type="number" id="ex-weight-input" min="0" value="20" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Notes</label>
+                    <input type="text" id="ex-notes-input" placeholder="Optional tempo or cue" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Also Copy to Other Days</label>
+                    <div id="ex-copy-days" class="grid grid-cols-4 gap-1.5"></div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeExerciseModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Add Exercise</button>
+                </div>
+            </form>
+        </div>
+    </div>
+​
+    <!-- Custom Confirm Modal (no alert/confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
+            <h3 id="confirm-title" class="text-base font-bold text-white">Confirm</h3>
+            <p id="confirm-msg" class="text-sm text-slate-300"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeConfirm()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm font-medium">Cancel</button>
+                <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">Confirm</button>
+            </div>
+        </div>
+    </div>
+​
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-4 right-4 z-50 items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl text-xs font-medium text-white">
+        <i id="toast-icon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg"></span>
+    </div>
+​
+    <!-- ================= APPLICATION LOGIC ================= -->
+    <script>
+        // ---- Constants & Core State ----
+        const STORAGE_KEY = 'lifeos_hub_state_v1';
+        const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const TODAY_NAME = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()];
+        const MEAL_NAMES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
+        const ALL_MUSCLES = [
+            'Abs / Core', 'Back (Lower)', 'Back (Upper)', 'Biceps',
+            'Calves', 'Chest', 'Delts (Front)', 'Delts (Rear)',
+            'Delts (Side)', 'Forearms', 'Glutes', 'Hamstrings',
+            'Lats', 'Quads', 'Traps', 'Triceps'
+        ];
+​
+        let selectedHabitDay = TODAY_NAME;
+        let selectedChoreDay = TODAY_NAME;
+        let selectedFitnessDay = TODAY_NAME;
+        let selectedWeightRange = 30;
+        let weekOffset = 0;
+        let weightChartInstance = null;
+        let _confirmCallback = null;
+​
+        const EXERCISE_LIBRARY = {
+            'Barbell Bench Press': { primary: 'Chest', secondary: 'Triceps, Front Delts' },
+            'Bent-Over Barbell Row': { primary: 'Back', secondary: 'Biceps, Rear Delts' },
+            'Goblet Squat': { primary: 'Quads', secondary: 'Glutes, Core' },
+            'Dumbbell Romanian Deadlift': { primary: 'Hamstrings', secondary: 'Glutes, Lower Back' },
+            'Overhead Dumbbell Press': { primary: 'Shoulders', secondary: 'Triceps, Core' },
+            'Plank Hold': { primary: 'Core', secondary: 'Shoulders, Glutes' }
+        };
+​
+        const DAILY_ROUTINES = {
+            Monday: {
+                focus: 'Upper Body Strength',
+                exercises: [
+                    { name: 'Barbell Bench Press', sets: 3, reps: 10, targetWeight: 135, notes: 'Controlled eccentric' },
+                    { name: 'Bent-Over Barbell Row', sets: 3, reps: 10, targetWeight: 115, notes: 'Squeeze shoulder blades' }
+                ]
+            },
+            Tuesday: { focus: 'Active Recovery', exercises: [] },
+            Wednesday: {
+                focus: 'Lower Body Strength',
+                exercises: [
+                    { name: 'Goblet Squat', sets: 3, reps: 12, targetWeight: 50, notes: 'Full depth' },
+                    { name: 'Dumbbell Romanian Deadlift', sets: 3, reps: 10, targetWeight: 60, notes: 'Hinge at hips' }
+                ]
+            },
+            Thursday: { focus: 'Active Recovery', exercises: [] },
+            Friday: {
+                focus: 'Full Body / Core',
+                exercises: [
+                    { name: 'Overhead Dumbbell Press', sets: 3, reps: 10, targetWeight: 40, notes: 'Keep core tight' },
+                    { name: 'Plank Hold', sets: 3, reps: 60, targetWeight: 0, notes: 'Seconds per hold' }
+                ]
+            },
+            Saturday: { focus: 'Rest Day', exercises: [] },
+            Sunday: { focus: 'Rest Day', exercises: [] }
+        };
+​
+        const DEFAULT_STATE = {
+            habits: [
+                { id: 'h1', name: 'Brush teeth', category: 'Health', mins: 5 },
+                { id: 'h2', name: 'Hydration (64oz+)', category: 'Health', mins: 5 },
+                { id: 'h3', name: 'Strength workout', category: 'Fitness', mins: 35 }
+            ],
+            habitLogs: {},
+            chores: [
+                { id: 'c1', name: 'Wipe kitchen counters', zone: 'Kitchen', frequency: 'Monday', done: false, mins: 10 },
+                { id: 'c2', name: 'Take out trash', zone: 'Kitchen', frequency: 'Wednesday', done: false, mins: 5 },
+                { id: 'c3', name: 'Quick living room tidy', zone: 'Living Room', frequency: 'Thursday', done: false, mins: 10 }
+            ],
+            workouts: [],
+            bodyWeights: [],
+            mealLogs: {},
+            habitPerfectDays: {},
+            chorePerfectDays: {},
+            habitCategories: ['Health', 'Fitness', 'Mind', 'Recovery'],
+            choreZones: ['Kitchen', 'Bathroom', 'Living Room', 'Bedroom'],
+            exerciseLibrary: structuredClone(EXERCISE_LIBRARY),
+            dailyRoutines: structuredClone(DAILY_ROUTINES)
+        };
+​
+        let appState = structuredClone(DEFAULT_STATE);
+​
+        // ---- Utility Helpers ----
+        function formatISO(date) {
+            const d = new Date(date);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+​
+        function getCurrentWeekMonday() {
+            const now = new Date();
+            const day = now.getDay();
+            const diff = now.getDate() - day + (weekOffset * 7);
+            return new Date(now.getFullYear(), now.getMonth(), diff);
+        }
+​
+        function getProgressColor(pct) {
+            if (pct >= 80) return 'bg-emerald-500';
+            if (pct >= 40) return 'bg-amber-400';
+            return 'bg-rose-500';
+        }
+​
+        function getHabitCategoryBadgeClasses(cat) {
+            const map = {
+                'Health': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                'Mind': 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+                'Recovery': 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+                'Fitness': 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+            };
+            return map[cat] || 'bg-slate-800 text-slate-300 border-slate-700';
+        }
+​
+        function getZoneBadgeClasses(zone) {
+            const map = {
+                'Kitchen': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                'Bathroom': 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+                'Living Room': 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+                'Bedroom': 'bg-violet-500/15 text-violet-300 border-violet-500/30'
+            };
+            return map[zone] || 'bg-slate-800 text-slate-300 border-slate-700';
+        }
+​
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            if (iconEl) {
+                iconEl.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle');
+                iconEl.className = `w-4 h-4 ${isError ? 'text-rose-400' : 'text-emerald-400'}`;
+            }
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+​
+        function openConfirm(title, msg, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').textContent = msg;
+            _confirmCallback = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+​
+        function closeConfirm() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            _confirmCallback = null;
+        }
+​
+        function setSyncStatus(text, dotColor) {
+            const textEl = document.getElementById('sync-text');
+            const dotEl = document.getElementById('sync-dot');
+            if (textEl) textEl.textContent = text;
+            if (dotEl) dotEl.className = `w-2 h-2 rounded-full ${dotColor}`;
+        }
+​
+        // ---- Library & Routine Helpers ----
+        function getActiveLibrary() {
+            return appState.exerciseLibrary || EXERCISE_LIBRARY;
+        }
+​
+        function getActiveRoutines() {
+            return appState.dailyRoutines || DAILY_ROUTINES;
+        }
+​
+        function refreshExerciseSelect() {
+            const sel = document.getElementById('wo-exercise-select');
+            if (!sel) return;
+            const lib = getActiveLibrary();
+            const current = sel.value;
+            sel.innerHTML = Object.keys(lib).map(name =>
+                `<option value="${name.replace(/"/g, '&quot;')}">${name}</option>`
+            ).join('') + `<option value="custom">+ Custom Exercise...</option>`;
+            if (current && (lib[current] || current === 'custom')) {
+                sel.value = current;
+            }
+            onExerciseSelectChange(sel.value);
+        }
+​
+        function onExerciseSelectChange(val) {
+            const customInput = document.getElementById('wo-exercise-custom');
+            if (customInput) {
+                customInput.classList.toggle('hidden', val !== 'custom');
+            }
+            updateSplitFromExercise(val);
+        }
+​
+        // ---- Habits Logic ----
+        function isHabitScheduledForDay(habit, dayName) {
+            if (!habit.days || !Array.isArray(habit.days) || habit.days.length === 0) return true;
+            return habit.days.includes(dayName);
+        }
+​
+        function toggleHabitDay(habitId, dayName) {
+            const h = appState.habits.find(x => x.id === habitId);
+            if (!h) return;
+            if (!Array.isArray(h.days) || h.days.length === 0) {
+                h.days = [...DAYS_OF_WEEK];
+            }
+            if (h.days.includes(dayName)) {
+                if (h.days.length === 1) {
+                    showToast('Habit must be scheduled on at least 1 day', true);
+                    return;
+                }
+                h.days = h.days.filter(d => d !== dayName);
+            } else {
+                h.days.push(dayName);
+            }
+            persistState();
+        }
+​
+        function changeWeek(delta) {
+            weekOffset += delta;
+            renderHabits();
+            renderChores();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+​
+        function selectHabitDay(day) {
+            selectedHabitDay = day;
+            renderHabits();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+​
+        function selectChoreDay(day) {
+            selectedChoreDay = day;
+            renderChores();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+​
+        function toggleHabitLog(habitId, dayIdx) {
+            const mon = getCurrentWeekMonday();
+            const weekKey = formatISO(mon);
+            if (!appState.habitLogs[weekKey]) appState.habitLogs[weekKey] = {};
+            if (!appState.habitLogs[weekKey][habitId]) {
+                appState.habitLogs[weekKey][habitId] = [false, false, false, false, false, false, false];
+            }
+            appState.habitLogs[weekKey][habitId][dayIdx] = !appState.habitLogs[weekKey][habitId][dayIdx];
+            persistState();
+        }
+​
+        function openHabitModal(habitId = null) {
+            syncCategoryAndZoneSelects();
+            const titleEl = document.getElementById('habit-modal-title');
+            const idEl = document.getElementById('habit-id-input');
+            const nameEl = document.getElementById('habit-name-input');
+            const catEl = document.getElementById('habit-cat-input');
+            const minsEl = document.getElementById('habit-mins-input');
+            if (habitId) {
+                const h = appState.habits.find(x => x.id === habitId);
+                if (!h) return;
+                titleEl.textContent = 'Edit Habit';
+                idEl.value = h.id;
+                nameEl.value = h.name;
+                catEl.value = h.category;
+                minsEl.value = h.mins || 5;
+            } else {
+                titleEl.textContent = 'Add Habit';
+                idEl.value = '';
+                nameEl.value = '';
+                minsEl.value = 5;
+            }
+            const modal = document.getElementById('habit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+​
+        function closeHabitModal() {
+            const modal = document.getElementById('habit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+​
+        function saveHabitModal(e) {
+            e.preventDefault();
+            const id = document.getElementById('habit-id-input').value;
+            const name = document.getElementById('habit-name-input').value.trim();
+            const category = document.getElementById('habit-cat-input').value || 'Health';
+            const mins = Number(document.getElementById('habit-mins-input').value) || 5;
+            if (!name) return;
+            if (id) {
+                const idx = appState.habits.findIndex(h => h.id === id);
+                if (idx !== -1) appState.habits[idx] = { ...appState.habits[idx], name, category, mins };
+                showToast(`Updated "${name}"`);
+            } else {
+                appState.habits.push({ id: 'h_' + Date.now(), name, category, mins, days: [...DAYS_OF_WEEK] });
+                showToast(`Added "${name}"`);
+            }
+            closeHabitModal();
+            persistState();
+        }
+​
+        function deleteHabit(id) {
+            const h = appState.habits.find(x => x.id === id);
+            if (!h) return;
+            openConfirm('Delete Habit', `Remove "${h.name}" from your habits list?`, () => {
+                appState.habits = appState.habits.filter(x => x.id !== id);
+                showToast(`Deleted "${h.name}"`);
+                persistState();
+            });
+        }
+​
+        function renderHabits() {
+            const mon = getCurrentWeekMonday();
+            const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+            const weekKey = formatISO(mon);
+            const weekLabel = document.getElementById('week-label');
+            if (weekLabel) {
+                const opts = { month: 'short', day: 'numeric' };
+                weekLabel.textContent = `${mon.toLocaleDateString('en-US', opts)} – ${sun.toLocaleDateString('en-US', opts)}`;
+            }
+            const logs = appState.habitLogs[weekKey] || {};
+            const tabsEl = document.getElementById('habit-day-tabs');
+            if (tabsEl) {
+                tabsEl.innerHTML = DAYS_OF_WEEK.map((day, idx) => {
+                    const dayHabits = appState.habits.filter(h => isHabitScheduledForDay(h, day));
+                    const done = dayHabits.filter(h => !!(logs[h.id] && logs[h.id][idx])).length;
+                    const isSelected = day === selectedHabitDay;
+                    const activeClasses = isSelected
+                        ? 'bg-emerald-600 text-white border-emerald-500 shadow-lg shadow-emerald-950/40'
+                        : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white';
+                    return `<button onclick="selectHabitDay('${day}')" class="shrink-0 px-3 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center gap-1.5 ${activeClasses}">
+                        <span>${day.slice(0, 3)}</span>
+                        <span class="px-1 rounded text-[10px] ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'}">${done}/${dayHabits.length}</span>
+                    </button>`;
+                }).join('');
+            }
+            const dayIdx = DAYS_OF_WEEK.indexOf(selectedHabitDay);
+            const dayHabits = appState.habits.filter(h => isHabitScheduledForDay(h, selectedHabitDay));
+            const doneCount = dayHabits.filter(h => !!(logs[h.id] && logs[h.id][dayIdx])).length;
+            const total = dayHabits.length;
+            const pct = total ? Math.round((doneCount / total) * 100) : 0;
+​
+            const titleEl = document.getElementById('selected-habit-day-title');
+            const metaEl = document.getElementById('selected-habit-day-meta');
+            const pctEl = document.getElementById('selected-habit-day-pct');
+            const barEl = document.getElementById('selected-habit-day-bar');
+            if (titleEl) titleEl.textContent = `${selectedHabitDay}${selectedHabitDay === TODAY_NAME ? ' (Today)' : ''}`;
+            if (metaEl) metaEl.textContent = `${doneCount} of ${total} habits completed`;
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (barEl) {
+                barEl.style.width = `${pct}%`;
+                barEl.className = `h-full rounded-full transition-all duration-500 ${getProgressColor(pct)}`;
+            }
+​
+            const listEl = document.getElementById('selected-day-habits-list');
+            if (!listEl) return;
+            if (total === 0) {
+                listEl.innerHTML = `<div class="p-6 rounded-xl bg-slate-900/50 border border-slate-800 text-sm text-slate-400 text-center">No habits scheduled for ${selectedHabitDay}.</div>`;
+                return;
+            }
+            listEl.innerHTML = dayHabits.map(h => {
+                const done = !!(logs[h.id] && logs[h.id][dayIdx]);
+                return `<div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border transition ${done ? 'bg-slate-900/40 border-slate-800/70' : 'bg-slate-900/80 border-slate-800 hover:border-emerald-500/40'}">
+                    <button onclick="toggleHabitLog('${h.id}', ${dayIdx})" class="flex items-center gap-3 flex-1 min-w-0 text-left">
+                        <div class="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center transition ${done ? 'bg-emerald-500 text-slate-950' : 'border-2 border-slate-600'}">
+                            ${done ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-sm font-semibold ${done ? 'line-through text-slate-500' : 'text-white'} truncate">${h.name}</div>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium border ${getHabitCategoryBadgeClasses(h.category)}">${h.category}</span>
+                                <span class="text-[11px] text-slate-400">${h.mins || 5}m</span>
+                            </div>
+                        </div>
+                    </button>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="openHabitModal('${h.id}')" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="deleteHabit('${h.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+​
+        function toggleChoreDone(id) {
+            const c = appState.chores.find(x => x.id === id);
+            if (!c) return;
+            c.done = !c.done;
+            persistState();
+        }
+​
+        function openChoreModal(choreId = null) {
+            syncCategoryAndZoneSelects();
+            const titleEl = document.getElementById('chore-modal-title');
+            const idEl = document.getElementById('chore-id-input');
+            const nameEl = document.getElementById('chore-name-input');
+            const zoneEl = document.getElementById('chore-zone-input');
+            const dayEl = document.getElementById('chore-day-input');
+            const minsEl = document.getElementById('chore-mins-input');
+            if (choreId) {
+                const c = appState.chores.find(x => x.id === choreId);
+                if (!c) return;
+                titleEl.textContent = 'Edit Chore';
+                idEl.value = c.id;
+                nameEl.value = c.name;
+                zoneEl.value = c.zone;
+                dayEl.value = c.frequency;
+                minsEl.value = c.mins || 10;
+            } else {
+                titleEl.textContent = 'Add Chore';
+                idEl.value = '';
+                nameEl.value = '';
+                dayEl.value = selectedChoreDay;
+                minsEl.value = 10;
+            }
+            const modal = document.getElementById('chore-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+​
+        function closeChoreModal() {
+            const modal = document.getElementById('chore-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+​
+        function saveChoreModal(e) {
+            e.preventDefault();
+            const id = document.getElementById('chore-id-input').value;
+            const name = document.getElementById('chore-name-input').value.trim();
+            const zone = document.getElementById('chore-zone-input').value || 'Kitchen';
+            const frequency = document.getElementById('chore-day-input').value || selectedChoreDay;
+            const mins = Number(document.getElementById('chore-mins-input').value) || 10;
+            if (!name) return;
+            if (id) {
+                const idx = appState.chores.findIndex(c => c.id === id);
+                if (idx !== -1) appState.chores[idx] = { ...appState.chores[idx], name, zone, frequency, mins };
+                showToast(`Updated "${name}"`);
+            } else {
+                appState.chores.push({ id: 'c_' + Date.now(), name, zone, frequency, done: false, mins });
+                showToast(`Added "${name}"`);
+            }
+            closeChoreModal();
+            persistState();
+        }
+​
+        function deleteChore(id) {
+            const c = appState.chores.find(x => x.id === id);
+            if (!c) return;
+            openConfirm('Delete Chore', `Remove "${c.name}" from your chores list?`, () => {
+                appState.chores = appState.chores.filter(x => x.id !== id);
+                showToast(`Deleted "${c.name}"`);
+                persistState();
+            });
+        }
+​
+        function renderChores() {
+            const mon = getCurrentWeekMonday();
+            const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+            const weekLabel = document.getElementById('chore-week-label');
+            if (weekLabel) {
+                const opts = { month: 'short', day: 'numeric' };
+                weekLabel.textContent = `${mon.toLocaleDateString('en-US', opts)} – ${sun.toLocaleDateString('en-US', opts)}`;
+            }
+            const tabsEl = document.getElementById('chore-day-tabs');
+            if (tabsEl) {
+                tabsEl.innerHTML = DAYS_OF_WEEK.map(day => {
+                    const dayChores = appState.chores.filter(c => c.frequency === day);
+                    const done = dayChores.filter(c => c.done).length;
+                    const isSelected = day === selectedChoreDay;
+                    const activeClasses = isSelected
+                        ? 'bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-950/40'
+                        : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white';
+                    return `<button onclick="selectChoreDay('${day}')" class="shrink-0 px-3 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center gap-1.5 ${activeClasses}">
+                        <span>${day.slice(0, 3)}</span>
+                        <span class="px-1 rounded text-[10px] ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'}">${done}/${dayChores.length}</span>
+                    </button>`;
+                }).join('');
+            }
+            const dayChores = appState.chores.filter(c => c.frequency === selectedChoreDay);
+            const doneCount = dayChores.filter(c => c.done).length;
+            const total = dayChores.length;
+            const pct = total ? Math.round((doneCount / total) * 100) : 0;
+            const titleEl = document.getElementById('selected-chore-day-title');
+            const metaEl = document.getElementById('selected-chore-day-meta');
+            const pctEl = document.getElementById('selected-chore-day-pct');
+            const barEl = document.getElementById('selected-chore-day-bar');
+            if (titleEl) titleEl.textContent = `${selectedChoreDay}${selectedChoreDay === TODAY_NAME ? ' (Today)' : ''}`;
+            if (metaEl) metaEl.textContent = `${doneCount} of ${total} chores completed`;
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (barEl) {
+                barEl.style.width = `${pct}%`;
+                barEl.className = `h-full rounded-full transition-all duration-500 ${getProgressColor(pct)}`;
+            }
+            const listEl = document.getElementById('selected-day-chores-list');
+            if (!listEl) return;
+            if (total === 0) {
+                listEl.innerHTML = `<div class="p-6 rounded-xl bg-slate-900/50 border border-slate-800 text-sm text-slate-400 text-center">No chores scheduled for ${selectedChoreDay}.</div>`;
+                return;
+            }
+            listEl.innerHTML = dayChores.map(c => `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border transition ${c.done ? 'bg-slate-900/40 border-slate-800/70' : 'bg-slate-900/80 border-slate-800 hover:border-indigo-500/40'}">
+                    <button onclick="toggleChoreDone('${c.id}')" class="flex items-center gap-3 flex-1 min-w-0 text-left">
+                        <div class="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center transition ${c.done ? 'bg-indigo-500 text-white' : 'border-2 border-slate-600'}">
+                            ${c.done ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-sm font-semibold ${c.done ? 'line-through text-slate-500' : 'text-white'} truncate">${c.name}</div>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium border ${getZoneBadgeClasses(c.zone)}">${c.zone}</span>
+                                <span class="text-[11px] text-slate-400">${c.mins || 10}m</span>
+                            </div>
+                        </div>
+                    </button>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="openChoreModal('${c.id}')" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button onclick="deleteChore('${c.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+​
+        // ---- Persistence (localStorage) ----
+        function persistState() {
+            renderAll();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                setSyncStatus('Saved on Device', 'bg-emerald-400');
+            } catch (err) {
+                console.error('LocalStorage save error:', err);
+                setSyncStatus('Save Error', 'bg-rose-500');
+                showToast('Could not save data locally', true);
+            }
+        }
+​
+        function initLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    appState = {
+                        habits: Array.isArray(saved.habits) ? saved.habits : structuredClone(DEFAULT_STATE.habits),
+                        habitLogs: saved.habitLogs || {},
+                        chores: Array.isArray(saved.chores) ? saved.chores : structuredClone(DEFAULT_STATE.chores),
+                        workouts: Array.isArray(saved.workouts) ? saved.workouts : [],
+                        bodyWeights: Array.isArray(saved.bodyWeights) ? saved.bodyWeights : [],
+                        mealLogs: saved.mealLogs || {},
+                        habitPerfectDays: saved.habitPerfectDays || saved.perfectDays || {},
+                        chorePerfectDays: saved.chorePerfectDays || saved.perfectDays || {},
+                        habitCategories: Array.isArray(saved.habitCategories) && saved.habitCategories.length ? saved.habitCategories : ['Health', 'Fitness', 'Mind', 'Recovery'],
+                        choreZones: Array.isArray(saved.choreZones) && saved.choreZones.length ? saved.choreZones : ['Kitchen', 'Bathroom', 'Living Room', 'Bedroom'],
+                        exerciseLibrary: saved.exerciseLibrary || structuredClone(EXERCISE_LIBRARY),
+                        dailyRoutines: saved.dailyRoutines || structuredClone(DAILY_ROUTINES)
+                    };
+                } else {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                }
+                setSyncStatus('Saved on Device', 'bg-emerald-400');
+            } catch (err) {
+                console.error('LocalStorage load error:', err);
+                setSyncStatus('Local Session', 'bg-amber-400');
+            }
+            refreshExerciseSelect();
+            renderAll();
+        }
+​
+        function resetToSampleData() {
+            openConfirm('Reset Sample Data', 'Restore all starter habits, chores, workout routines, and clear logged history on this device?', () => {
+                appState = structuredClone(DEFAULT_STATE);
+                persistState();
+                refreshExerciseSelect();
+                showToast('Restored starter data');
+            });
+        }
+​
+        // ---- Navigation ----
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${tab}`);
+            if (target) target.classList.remove('hidden');
+​
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = active
+                    ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-emerald-600/15 text-emerald-400 border border-emerald-500/20'
+                    : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent';
+            });
+​
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = active
+                    ? 'mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-emerald-400'
+                    : 'mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium text-slate-400';
+            });
+​
+            if (tab === 'weight') renderWeightChart();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+​
+        // ---- Dashboard ----
+        const DASHBOARD_GREETINGS = [
+            "Rise and shine — let's make today count!",
+            "Welcome back! Ready to crush it today?",
+            "Hey there! One step at a time today.",
+            "Fresh day, fresh momentum. You've got this!",
+            "Good to see you! Let's build some streaks.",
+            "Make today a great one!",
+            "Let's get after it today!"
+        ];
+​
+        function getDailyGreeting() {
+            const now = new Date();
+            const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+            return DASHBOARD_GREETINGS[daySeed % DASHBOARD_GREETINGS.length];
+        }
+​
+        function renderDashboard() {
+            const greetingEl = document.getElementById('dashboard-greeting');
+            if (greetingEl) {
+                greetingEl.textContent = getDailyGreeting();
+            }
+            const dateEl = document.getElementById('dashboard-date');
+            if (dateEl) {
+                dateEl.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+            }
+​
+            const mon = getCurrentWeekMonday();
+            const weekKey = formatISO(mon);
+            const logs = appState.habitLogs[weekKey] || {};
+            const todayIdx = DAYS_OF_WEEK.indexOf(TODAY_NAME);
+            const todayHabits = appState.habits.filter(h => isHabitScheduledForDay(h, TODAY_NAME));
+            const doneHabits = todayHabits.filter(h => !!(logs[h.id] && logs[h.id][todayIdx])).length;
+            const totalHabits = todayHabits.length;
+            const hPct = totalHabits ? Math.round((doneHabits / totalHabits) * 100) : 0;
+​
+            document.getElementById('dash-habits-stat').textContent = `${doneHabits}/${totalHabits}`;
+            document.getElementById('dash-habits-bar').style.width = `${hPct}%`;
+​
+            const todayChores = appState.chores.filter(c => c.frequency === TODAY_NAME);
+            const doneChores = todayChores.filter(c => c.done).length;
+            const cPct = todayChores.length ? Math.round((doneChores / todayChores.length) * 100) : 0;
+​
+            document.getElementById('dash-chores-stat').textContent = `${doneChores}/${todayChores.length}`;
+            const dashChoresBar = document.getElementById('dash-chores-bar');
+            if (dashChoresBar) dashChoresBar.style.width = `${cPct}%`;
+​
+            // Latest Weight & % Change on Dashboard
+            const dashWeightStat = document.getElementById('dash-weight-stat');
+            const dashWeightAvg = document.getElementById('dash-weight-avg');
+            if (dashWeightStat && dashWeightAvg) {
+                const sortedWeights = [...(appState.bodyWeights || [])].sort((a, b) => a.date.localeCompare(b.date));
+                if (sortedWeights.length > 0) {
+                    const latest = sortedWeights[sortedWeights.length - 1];
+                    dashWeightStat.textContent = `${Number(latest.weight).toFixed(1)} lbs`;
+                    if (sortedWeights.length >= 2) {
+                        const prev = sortedWeights[sortedWeights.length - 2];
+                        const pct = Number(prev.weight) > 0
+                            ? ((Number(latest.weight) - Number(prev.weight)) / Number(prev.weight)) * 100
+                            : 0;
+                        const sign = pct > 0 ? '+' : '';
+                        dashWeightAvg.textContent = `${latest.date} • ${sign}${pct.toFixed(2)}% vs prev`;
+                    } else {
+                        dashWeightAvg.textContent = `Logged ${latest.date}`;
+                    }
+                } else {
+                    dashWeightStat.textContent = '—';
+                    dashWeightAvg.textContent = 'No entries yet';
+                }
+            }
+​
+            // Previews: Top 3 unchecked first, then checked items crossed off at the bottom
+            const hPrev = document.getElementById('dash-habits-preview');
+            if (hPrev) {
+                const uncheckedHabits = todayHabits.filter(h => !(logs[h.id] && logs[h.id][todayIdx]));
+                const checkedHabits = todayHabits.filter(h => !!(logs[h.id] && logs[h.id][todayIdx]));
+                const orderedHabits = [...uncheckedHabits.slice(0, 3), ...checkedHabits];
+                hPrev.innerHTML = orderedHabits.map(h => {
+                    const done = !!(logs[h.id] && logs[h.id][todayIdx]);
+                    return `<button onclick="toggleHabitLog('${h.id}', ${todayIdx})" class="w-full flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition text-left ${done ? 'bg-slate-950/40 border-slate-800/60 opacity-75' : 'bg-slate-950/60 border-slate-800 hover:border-emerald-500/40'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-5 h-5 rounded-md shrink-0 flex items-center justify-center transition ${done ? 'bg-emerald-500 text-slate-950' : 'border border-slate-600'}">
+                                ${done ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                            </div>
+                            <span class="text-xs font-semibold truncate ${done ? 'line-through text-slate-500' : 'text-slate-200'}">${h.name}</span>
+                        </div>
+                        <span class="text-[11px] shrink-0 ${done ? 'text-emerald-400/80' : 'text-slate-500'}">${done ? 'Done' : (h.mins ? h.mins + 'm' : 'Pending')}</span>
+                    </button>`;
+                }).join('') || '<p class="text-xs text-slate-500">No habits scheduled for today.</p>';
+            }
+​
+            const cPrev = document.getElementById('dash-chores-preview');
+            if (cPrev) {
+                const uncheckedChores = todayChores.filter(c => !c.done);
+                const checkedChores = todayChores.filter(c => c.done);
+                const orderedChores = [...uncheckedChores.slice(0, 3), ...checkedChores];
+                cPrev.innerHTML = orderedChores.map(c => {
+                    const done = !!c.done;
+                    return `<button onclick="toggleChoreDone('${c.id}')" class="w-full flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition text-left ${done ? 'bg-slate-950/40 border-slate-800/60 opacity-75' : 'bg-slate-950/60 border-slate-800 hover:border-indigo-500/40'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-5 h-5 rounded-md shrink-0 flex items-center justify-center transition ${done ? 'bg-indigo-500 text-white' : 'border border-slate-600'}">
+                                ${done ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                            </div>
+                            <span class="text-xs font-semibold truncate ${done ? 'line-through text-slate-500' : 'text-slate-200'}">${c.name}</span>
+                        </div>
+                        <span class="text-[11px] shrink-0 ${done ? 'text-indigo-400/80' : 'text-slate-500'}">${done ? 'Done' : (c.mins ? c.mins + 'm' : c.zone)}</span>
+                    </button>`;
+                }).join('') || '<p class="text-xs text-slate-500">No chores scheduled for today.</p>';
+            }
+​
+            renderMealLog();
+        }
+​
+        // ---- Daily Meal Log ----
+        function toggleMeal(meal) {
+            const todayISO = formatISO(new Date());
+            if (!appState.mealLogs) appState.mealLogs = {};
+            if (!appState.mealLogs[todayISO]) appState.mealLogs[todayISO] = {};
+            appState.mealLogs[todayISO][meal] = !appState.mealLogs[todayISO][meal];
+            persistState();
+        }
+​
+        function renderMealLog() {
+            const grid = document.getElementById('dash-meals-grid');
+            const stat = document.getElementById('dash-meals-stat');
+            if (!grid) return;
+            const todayISO = formatISO(new Date());
+            const mealsToday = (appState.mealLogs && appState.mealLogs[todayISO]) || {};
+            const doneCount = MEAL_NAMES.filter(m => !!mealsToday[m]).length;
+            if (stat) stat.textContent = `${doneCount}/${MEAL_NAMES.length} logged`;
+​
+            // Move logged meals to the back of the list while preserving original order within each group
+            const orderedMeals = [
+                ...MEAL_NAMES.filter(m => !mealsToday[m]),
+                ...MEAL_NAMES.filter(m => !!mealsToday[m])
+            ];
+​
+            grid.innerHTML = orderedMeals.map(m => {
+                const done = !!mealsToday[m];
+                return `<button onclick="toggleMeal('${m}')" class="flex items-center gap-2.5 p-3 rounded-xl border transition text-left ${done ? 'bg-amber-500/15 border-amber-500/40 text-amber-200 opacity-75' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-amber-500/30'}">
+                    <div class="w-5 h-5 rounded-md shrink-0 flex items-center justify-center ${done ? 'bg-amber-500 text-slate-950' : 'border border-slate-600'}">
+                        ${done ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                    </div>
+                    <span class="text-xs font-semibold ${done ? 'line-through opacity-80' : ''}">${m}</span>
+                </button>`;
+            }).join('');
+        }
+​
+        // ---- Sidebar Counters & Streaks ----
+        function computeStreakFromSet(dateSet) {
+            const today = new Date();
+            let cursor = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            if (!dateSet.has(formatISO(cursor))) {
+                cursor.setDate(cursor.getDate() - 1);
+            }
+            let streak = 0;
+            while (dateSet.has(formatISO(cursor))) {
+                streak++;
+                cursor.setDate(cursor.getDate() - 1);
+            }
+            return streak;
+        }
+​
+        function updateSidebarCounters() {
+            const now = new Date();
+            const currentYear = String(now.getFullYear());
+            const todayISO = formatISO(now);
+​
+            // 1. Workouts this calendar year (unique dates with at least 1 logged set)
+            const workoutDates = new Set(appState.workouts.map(w => w.date).filter(Boolean));
+            const yearWorkoutCount = [...workoutDates].filter(d => d.startsWith(currentYear)).length;
+            const woGoal = 150;
+            const woPct = Math.min(100, Math.round((yearWorkoutCount / woGoal) * 100));
+            const woStreak = computeStreakFromSet(workoutDates);
+​
+            const woYearEl = document.getElementById('side-wo-year');
+            const woCountEl = document.getElementById('side-wo-count');
+            const woBarEl = document.getElementById('side-wo-bar');
+            const woStreakEl = document.getElementById('side-wo-streak');
+            if (woYearEl) woYearEl.textContent = currentYear;
+            if (woCountEl) woCountEl.textContent = `${yearWorkoutCount} / ${woGoal}`;
+            if (woBarEl) woBarEl.style.width = `${woPct}%`;
+            if (woStreakEl) woStreakEl.textContent = `${woStreak} day${woStreak === 1 ? '' : 's'}`;
+​
+            // 2. Habits completed days (all habits done today)
+            if (!appState.habitPerfectDays) appState.habitPerfectDays = {};
+            const mon = getCurrentWeekMonday();
+            const weekKey = formatISO(mon);
+            const logs = appState.habitLogs[weekKey] || {};
+            const todayIdx = DAYS_OF_WEEK.indexOf(TODAY_NAME);
+            const todayHabits = appState.habits.filter(h => isHabitScheduledForDay(h, TODAY_NAME));
+            const allHabitsDone = todayHabits.length > 0 && todayHabits.every(h => !!(logs[h.id] && logs[h.id][todayIdx]));
+            if (allHabitsDone) {
+                appState.habitPerfectDays[todayISO] = true;
+            } else {
+                delete appState.habitPerfectDays[todayISO];
+            }
+​
+            const habitDates = new Set(Object.keys(appState.habitPerfectDays).filter(d => appState.habitPerfectDays[d]));
+            const habitYearCount = [...habitDates].filter(d => d.startsWith(currentYear)).length;
+            const habitGoal = 150;
+            const habitPct = Math.min(100, Math.round((habitYearCount / habitGoal) * 100));
+            const habitStreak = computeStreakFromSet(habitDates);
+​
+            const hCountEl = document.getElementById('side-habits-count');
+            const hBarEl = document.getElementById('side-habits-bar');
+            const hStreakEl = document.getElementById('side-habits-streak');
+            if (hCountEl) hCountEl.textContent = `${habitYearCount} / ${habitGoal}`;
+            if (hBarEl) hBarEl.style.width = `${habitPct}%`;
+            if (hStreakEl) hStreakEl.textContent = `${habitStreak} day${habitStreak === 1 ? '' : 's'}`;
+​
+            // 3. Chores completed days (all of today's scheduled chores done)
+            if (!appState.chorePerfectDays) appState.chorePerfectDays = {};
+            const todayChores = appState.chores.filter(c => c.frequency === TODAY_NAME);
+            const allChoresDone = todayChores.length > 0 && todayChores.every(c => c.done);
+            if (allChoresDone) {
+                appState.chorePerfectDays[todayISO] = true;
+            } else {
+                delete appState.chorePerfectDays[todayISO];
+            }
+​
+            const choreDates = new Set(Object.keys(appState.chorePerfectDays).filter(d => appState.chorePerfectDays[d]));
+            const choreYearCount = [...choreDates].filter(d => d.startsWith(currentYear)).length;
+            const choreGoal = 150;
+            const chorePct = Math.min(100, Math.round((choreYearCount / choreGoal) * 100));
+            const choreStreak = computeStreakFromSet(choreDates);
+​
+            const cCountEl = document.getElementById('side-chores-count');
+            const cBarEl = document.getElementById('side-chores-bar');
+            const cStreakEl = document.getElementById('side-chores-streak');
+            if (cCountEl) cCountEl.textContent = `${choreYearCount} / ${choreGoal}`;
+            if (cBarEl) cBarEl.style.width = `${chorePct}%`;
+            if (cStreakEl) cStreakEl.textContent = `${choreStreak} day${choreStreak === 1 ? '' : 's'}`;
+​
+            // 4. Weigh-Ins this calendar year (unique dates with a logged body weight)
+            const bwDates = new Set(appState.bodyWeights.map(b => b.date).filter(Boolean));
+            const bwYearCount = [...bwDates].filter(d => d.startsWith(currentYear)).length;
+            const bwGoal = 150;
+            const bwPct = Math.min(100, Math.round((bwYearCount / bwGoal) * 100));
+            const bwStreak = computeStreakFromSet(bwDates);
+​
+            const bwCountEl = document.getElementById('side-bw-count');
+            const bwBarEl = document.getElementById('side-bw-bar');
+            const bwStreakEl = document.getElementById('side-bw-streak');
+            if (bwCountEl) bwCountEl.textContent = `${bwYearCount} / ${bwGoal}`;
+            if (bwBarEl) bwBarEl.style.width = `${bwPct}%`;
+            if (bwStreakEl) bwStreakEl.textContent = `${bwStreak} day${bwStreak === 1 ? '' : 's'}`;
+        }
+​
+        // ---- Manage Lists & Muscle Database ----
+        function syncCategoryAndZoneSelects() {
+            const hSel = document.getElementById('habit-cat-input');
+            if (hSel) {
+                const cur = hSel.value;
+                hSel.innerHTML = (appState.habitCategories || []).map(c => `<option value="${c}">${c}</option>`).join('');
+                if (cur && appState.habitCategories.includes(cur)) hSel.value = cur;
+            }
+            const cSel = document.getElementById('chore-zone-input');
+            if (cSel) {
+                const cur = cSel.value;
+                cSel.innerHTML = (appState.choreZones || []).map(z => `<option value="${z}">${z}</option>`).join('');
+                if (cur && appState.choreZones.includes(cur)) cSel.value = cur;
+            }
+        }
+​
+        function addHabitCategory(e) {
+            e.preventDefault();
+            const val = document.getElementById('new-habit-cat').value.trim();
+            if (!val) return;
+            if (!appState.habitCategories.includes(val)) {
+                appState.habitCategories.push(val);
+                document.getElementById('new-habit-cat').value = '';
+                showToast(`Added category "${val}"`);
+                persistState();
+            }
+        }
+​
+        function removeHabitCategory(cat) {
+            appState.habitCategories = appState.habitCategories.filter(c => c !== cat);
+            persistState();
+        }
+​
+        function addChoreZone(e) {
+            e.preventDefault();
+            const val = document.getElementById('new-chore-zone').value.trim();
+            if (!val) return;
+            if (!appState.choreZones.includes(val)) {
+                appState.choreZones.push(val);
+                document.getElementById('new-chore-zone').value = '';
+                showToast(`Added zone "${val}"`);
+                persistState();
+            }
+        }
+​
+        function removeChoreZone(zone) {
+            appState.choreZones = appState.choreZones.filter(z => z !== zone);
+            persistState();
+        }
+​
+        function rescheduleChore(choreId, newDay) {
+            const c = appState.chores.find(x => x.id === choreId);
+            if (!c || c.frequency === newDay) return;
+            c.frequency = newDay;
+            showToast(`Moved "${c.name}" to ${newDay}`);
+            persistState();
+        }
+​
+        function saveDbExercise(e) {
+            e.preventDefault();
+            const originalName = document.getElementById('db-ex-original-name').value;
+            const name = document.getElementById('db-ex-name').value.trim();
+            const checked = Array.from(document.querySelectorAll('.db-muscle-cb:checked')).map(cb => cb.value);
+            const primaryInput = document.getElementById('db-ex-primary').value.trim();
+            const notesInput = document.getElementById('db-ex-notes');
+            const notes = notesInput ? notesInput.value.trim() : '';
+            if (!name) return;
+            const primary = primaryInput || checked[0] || 'General';
+            const secondary = checked.length > 1 ? checked.slice(1).join(', ') : (checked.join(', ') || 'General');
+            if (!appState.exerciseLibrary) appState.exerciseLibrary = structuredClone(EXERCISE_LIBRARY);
+            if (originalName && originalName !== name) {
+                delete appState.exerciseLibrary[originalName];
+            }
+            appState.exerciseLibrary[name] = { primary, secondary, muscles: checked, notes };
+            syncNoteToRoutines(originalName || name, notes, name);
+            cancelEditDbExercise();
+            refreshExerciseSelect();
+            showToast(`${originalName ? 'Updated' : 'Saved'} "${name}" in library`);
+            persistState();
+        }
+​
+        function editDbExercise(name) {
+            const meta = getActiveLibrary()[name];
+            if (!meta) return;
+            document.getElementById('db-ex-original-name').value = name;
+            document.getElementById('db-ex-name').value = name;
+            document.getElementById('db-ex-primary').value = meta.primary || '';
+            const notesEl = document.getElementById('db-ex-notes');
+            if (notesEl) notesEl.value = meta.notes || '';
+            const savedMuscles = Array.isArray(meta.muscles) ? meta.muscles : [];
+            const fallbackStr = `${meta.primary || ''} ${meta.secondary || ''}`.toLowerCase();
+            document.querySelectorAll('.db-muscle-cb').forEach(cb => {
+                cb.checked = savedMuscles.length
+                    ? savedMuscles.includes(cb.value)
+                    : fallbackStr.includes(cb.value.toLowerCase());
+            });
+            const submitBtn = document.getElementById('db-ex-submit-btn');
+            const cancelBtn = document.getElementById('db-ex-cancel-btn');
+            if (submitBtn) submitBtn.textContent = 'Update Exercise';
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+            document.getElementById('db-ex-name').focus();
+        }
+​
+        function syncNoteToRoutines(oldName, newNote, newName = null) {
+            if (!appState.dailyRoutines) return;
+            Object.values(appState.dailyRoutines).forEach(routine => {
+                if (!routine || !Array.isArray(routine.exercises)) return;
+                routine.exercises.forEach(ex => {
+                    if (ex.name === oldName) {
+                        ex.notes = newNote;
+                        if (newName) ex.name = newName;
+                    }
+                });
+            });
+        }
+​
+        function saveDbExerciseNote(name, noteText) {
+            if (!appState.exerciseLibrary) appState.exerciseLibrary = structuredClone(EXERCISE_LIBRARY);
+            if (!appState.exerciseLibrary[name]) return;
+            const trimmed = (noteText || '').trim();
+            appState.exerciseLibrary[name].notes = trimmed;
+            syncNoteToRoutines(name, trimmed);
+            showToast(trimmed ? `Saved note for "${name}"` : `Cleared note for "${name}"`);
+            persistState();
+        }
+​
+        function deleteDbExerciseNote(name) {
+            openConfirm('Delete Note', `Remove the saved note from "${name}"?`, () => {
+                if (!appState.exerciseLibrary) appState.exerciseLibrary = structuredClone(EXERCISE_LIBRARY);
+                if (!appState.exerciseLibrary[name]) return;
+                delete appState.exerciseLibrary[name].notes;
+                syncNoteToRoutines(name, '');
+                showToast(`Deleted note for "${name}"`);
+                persistState();
+            });
+        }
+​
+        function renderManage() {
+            syncCategoryAndZoneSelects();
+            const hList = document.getElementById('manage-habit-cats-list');
+            if (hList) {
+                hList.innerHTML = (appState.habitCategories || []).map(c =>
+                    `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200">${c}
+                        <button onclick="removeHabitCategory('${c.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-400">×</button>
+                    </span>`
+                ).join('');
+            }
+            const cList = document.getElementById('manage-chore-zones-list');
+            if (cList) {
+                cList.innerHTML = (appState.choreZones || []).map(z =>
+                    `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200">${z}
+                        <button onclick="removeChoreZone('${z.replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-400">×</button>
+                    </span>`
+                ).join('');
+            }
+            const mhList = document.getElementById('manage-habits-list');
+            if (mhList) {
+                mhList.innerHTML = appState.habits.length
+                    ? appState.habits.map(h => {
+                        const activeDays = Array.isArray(h.days) && h.days.length ? h.days : DAYS_OF_WEEK;
+                        const dayBtns = DAYS_OF_WEEK.map(day => {
+                            const active = activeDays.includes(day);
+                            return `<button type="button" onclick="toggleHabitDay('${h.id}', '${day}')" class="px-1.5 py-0.5 rounded text-[10px] font-semibold border transition ${active ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white hover:border-slate-600'}">${day.slice(0, 3)}</button>`;
+                        }).join('');
+                        const freqLabel = activeDays.length === 7 ? 'Daily' : `${activeDays.length}d/wk`;
+                        return `<div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-semibold text-white truncate">${h.name}</div>
+                                    <div class="flex items-center gap-2 mt-0.5">
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-medium border ${getHabitCategoryBadgeClasses(h.category)}">${h.category}</span>
+                                        <span class="text-[11px] text-slate-400">${h.mins || 5}m • ${freqLabel}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="openHabitModal('${h.id}')" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800" title="Edit habit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                    <button type="button" onclick="deleteHabit('${h.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800" title="Delete habit"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1">${dayBtns}</div>
+                        </div>`;
+                    }).join('')
+                    : '<p class="text-xs text-slate-500">No habits yet. Click "+ Add Habit" to create one.</p>';
+            }
+            const mcList = document.getElementById('manage-chores-list');
+            if (mcList) {
+                mcList.innerHTML = appState.chores.length
+                    ? appState.chores.map(c => {
+                        const dayBtns = DAYS_OF_WEEK.map(day => {
+                            const active = c.frequency === day;
+                            return `<button type="button" onclick="rescheduleChore('${c.id}', '${day}')" class="px-1 py-0.5 rounded text-[10px] font-semibold border transition text-center ${active ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white hover:border-slate-600'}">${day.slice(0, 3)}</button>`;
+                        }).join('');
+                        return `<div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-semibold text-white truncate">${c.name}</div>
+                                    <div class="flex items-center gap-2 mt-0.5">
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-medium border ${getZoneBadgeClasses(c.zone)}">${c.zone}</span>
+                                        <span class="text-[11px] text-slate-400">${c.mins || 10}m</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="openChoreModal('${c.id}')" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800" title="Edit chore"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                    <button type="button" onclick="deleteChore('${c.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800" title="Delete chore"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-7 gap-1">${dayBtns}</div>
+                        </div>`;
+                    }).join('')
+                    : '<p class="text-xs text-slate-500">No chores yet. Click "+ Add Chore" to create one.</p>';
+            }
+            const cbBox = document.getElementById('db-muscle-checkboxes');
+            if (cbBox && cbBox.children.length === 0) {
+                cbBox.innerHTML = ALL_MUSCLES.map(m =>
+                    `<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 text-xs text-slate-300 cursor-pointer hover:border-emerald-500/40">
+                        <input type="checkbox" value="${m}" class="db-muscle-cb rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-emerald-500">
+                        <span>${m}</span>
+                    </label>`
+                ).join('');
+            }
+            const exList = document.getElementById('manage-exercise-list');
+            if (exList) {
+                const lib = getActiveLibrary();
+                exList.innerHTML = Object.entries(lib).map(([name, meta], idx) => {
+                    const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    const noteText = (meta.notes || '').replace(/"/g, '&quot;');
+                    return `<div class="p-3 rounded-lg bg-slate-950/60 border border-slate-800/80 text-xs space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <span class="font-semibold text-white">${name}</span>
+                                <span class="text-emerald-400 ml-2">${meta.primary}${meta.secondary ? ' • ' + meta.secondary : ''}</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="editDbExercise('${safeName}')" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800" title="Edit exercise"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                <button type="button" onclick="deleteDbExercise('${safeName}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800" title="Delete exercise"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="db-note-input-${idx}" value="${noteText}" placeholder="Add a note / cue for this exercise..." onkeydown="if(event.key==='Enter'){event.preventDefault();saveDbExerciseNote('${safeName}', this.value);}" class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-slate-300 placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                            <button type="button" onclick="saveDbExerciseNote('${safeName}', document.getElementById('db-note-input-${idx}').value)" class="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition shrink-0" title="Save note">
+                                <i data-lucide="send-horizontal" class="w-3.5 h-3.5"></i>
+                            </button>
+                            ${meta.notes ? `<button type="button" onclick="deleteDbExerciseNote('${safeName}')" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg hover:bg-slate-800 shrink-0" title="Delete note"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                        </div>
+                        ${meta.notes ? `<div class="flex items-center gap-1.5 text-[11px] text-emerald-300/90 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-2.5 py-1"><i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-400 shrink-0"></i><span class="truncate">${meta.notes}</span></div>` : ''}
+                    </div>`;
+                }).join('');
+            }
+        }
+​
+        function updateSplitFromExercise(exName) {
+            const meta = getActiveLibrary()[exName];
+            const splitStr = meta ? `${meta.primary} / ${meta.secondary}` : 'Custom / General';
+            const display = document.getElementById('wo-split-display');
+            const hidden = document.getElementById('wo-split');
+            if (display) display.textContent = splitStr;
+            if (hidden) hidden.value = splitStr;
+        }
+​
+        function selectFitnessDay(day) {
+            selectedFitnessDay = day;
+            renderFitness();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+​
+        function openExerciseModal() {
+            document.getElementById('exercise-modal-title').textContent = `Add Exercise to ${selectedFitnessDay}`;
+            document.getElementById('ex-name-input').value = '';
+            document.getElementById('ex-primary-input').value = '';
+            document.getElementById('ex-secondary-input').value = '';
+            document.getElementById('ex-sets-input').value = 3;
+            document.getElementById('ex-reps-input').value = 10;
+            document.getElementById('ex-weight-input').value = 20;
+            document.getElementById('ex-notes-input').value = '';
+            const copyBox = document.getElementById('ex-copy-days');
+            if (copyBox) {
+                copyBox.innerHTML = DAYS_OF_WEEK.filter(d => d !== selectedFitnessDay).map(day =>
+                    `<label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] text-slate-300 cursor-pointer hover:border-emerald-500/40">
+                        <input type="checkbox" value="${day}" class="ex-copy-day-cb rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-emerald-500">
+                        <span>${day.slice(0, 3)}</span>
+                    </label>`
+                ).join('');
+            }
+            const modal = document.getElementById('exercise-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+​
+        function closeExerciseModal() {
+            const modal = document.getElementById('exercise-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+​
+        function saveExerciseModal(e) {
+            e.preventDefault();
+            const name = document.getElementById('ex-name-input').value.trim();
+            const primary = document.getElementById('ex-primary-input').value.trim() || 'General';
+            const secondary = document.getElementById('ex-secondary-input').value.trim() || 'Core';
+            const sets = Number(document.getElementById('ex-sets-input').value) || 3;
+            const reps = Number(document.getElementById('ex-reps-input').value) || 10;
+            const targetWeight = Number(document.getElementById('ex-weight-input').value) || 0;
+            const notes = document.getElementById('ex-notes-input').value.trim();
+            if (!name) return;
+​
+            if (!appState.exerciseLibrary) appState.exerciseLibrary = structuredClone(EXERCISE_LIBRARY);
+            if (!appState.dailyRoutines) appState.dailyRoutines = structuredClone(DAILY_ROUTINES);
+​
+            appState.exerciseLibrary[name] = { primary, secondary };
+            const copyDays = Array.from(document.querySelectorAll('.ex-copy-day-cb:checked')).map(cb => cb.value);
+            const targetDays = [selectedFitnessDay, ...copyDays];
+​
+            targetDays.forEach(day => {
+                if (!appState.dailyRoutines[day]) {
+                    appState.dailyRoutines[day] = { focus: 'Custom Routine', exercises: [] };
+                }
+                appState.dailyRoutines[day].exercises.push({ name, sets, reps, targetWeight, notes, setType: 'Standard' });
+            });
+​
+            closeExerciseModal();
+            refreshExerciseSelect();
+            persistState();
+            showToast(`Added ${name} to ${targetDays.length > 1 ? targetDays.length + ' days' : selectedFitnessDay}`);
+        }
+​
+        function setExerciseType(idx, type) {
+            if (!appState.dailyRoutines) appState.dailyRoutines = structuredClone(DAILY_ROUTINES);
+            const routine = appState.dailyRoutines[selectedFitnessDay];
+            if (!routine || !routine.exercises || !routine.exercises[idx]) return;
+            routine.exercises[idx].setType = type;
+            persistState();
+        }
+​
+        function removeExerciseFromDay(idx) {
+            if (!appState.dailyRoutines) appState.dailyRoutines = structuredClone(DAILY_ROUTINES);
+            const routine = appState.dailyRoutines[selectedFitnessDay];
+            if (!routine || !routine.exercises || !routine.exercises[idx]) return;
+            const exName = routine.exercises[idx].name;
+            openConfirm('Remove Exercise', `Remove "${exName}" from ${selectedFitnessDay}'s routine?`, () => {
+                routine.exercises.splice(idx, 1);
+                showToast(`Removed "${exName}" from ${selectedFitnessDay}`);
+                persistState();
+            });
+        }
+​
+        function logRoutineExercise(exName, idx, notes, rowSuffix = '') {
+            const wInput = document.getElementById(`routine-weight-${idx}${rowSuffix}`);
+            const rInput = document.getElementById(`routine-reps-${idx}${rowSuffix}`);
+            const weight = wInput ? Number(wInput.value) : 0;
+            const reps = rInput ? Number(rInput.value) : 0;
+            if (reps <= 0) {
+                showToast('Please enter reps greater than 0', true);
+                return;
+            }
+            const meta = getActiveLibrary()[exName];
+            const split = meta ? `${meta.primary} / ${meta.secondary}` : 'Custom / General';
+            appState.workouts.unshift({
+                id: 'wo_' + Date.now(),
+                date: formatISO(new Date()),
+                split, exercise: exName, sets: 1, reps, weight, volume: weight * reps, notes: notes || ''
+            });
+            showToast(`Logged ${exName}: ${weight > 0 ? weight + ' lbs × ' : 'BW × '}${reps}`);
+            persistState();
+        }
+​
+        function unlogSpecificSet(workoutId) {
+            const idx = appState.workouts.findIndex(w => w.id === workoutId);
+            if (idx === -1) return;
+            const removed = appState.workouts[idx];
+            appState.workouts.splice(idx, 1);
+            showToast(`Removed ${removed.exercise} set`);
+            persistState();
+        }
+​
+        function toggleExtraSetRow(idx) {
+            const row = document.getElementById(`extra-set-row-${idx}`);
+            if (row) row.classList.toggle('hidden');
+        }
+​
+        function buildWeightOptions(selectedVal) {
+            const steps = [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 115, 135, 155, 185, 205, 225];
+            const selNum = Number(selectedVal) || 0;
+            if (!steps.includes(selNum)) {
+                steps.push(selNum);
+                steps.sort((a, b) => a - b);
+            }
+            return steps.map(val =>
+                `<option value="${val}" ${val === selNum ? 'selected' : ''}>${val === 0 ? 'BW (0)' : val + ' lbs'}</option>`
+            ).join('');
+        }
+​
+        function renderFitness() {
+            const routines = getActiveRoutines();
+            const lib = getActiveLibrary();
+            const tabsEl = document.getElementById('fitness-day-tabs');
+            if (tabsEl) {
+                tabsEl.innerHTML = DAYS_OF_WEEK.map(day => {
+                    const count = (routines[day]?.exercises || []).length;
+                    const isSelected = day === selectedFitnessDay;
+                    const isToday = day === TODAY_NAME;
+                    const activeClasses = isSelected
+                        ? 'bg-emerald-600 text-white border-emerald-500 shadow-lg shadow-emerald-950/40'
+                        : 'bg-slate-900/70 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white';
+                    return `<button onclick="selectFitnessDay('${day}')" class="px-1 py-1 rounded-lg border text-[10px] font-semibold transition flex flex-col items-center justify-center leading-tight ${activeClasses}">
+                        <span>${isToday ? '•' : ''}${day.slice(0, 3)}</span>
+                        <span class="text-[9px] mt-0.5 ${isSelected ? 'text-white/90' : 'text-slate-400'}">${count}</span>
+                    </button>`;
+                }).join('');
+            }
+​
+            const routine = routines[selectedFitnessDay] || { focus: 'Rest Day', exercises: [] };
+            document.getElementById('fitness-routine-title').innerHTML = `<i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-400"></i> ${selectedFitnessDay}'s Routine${selectedFitnessDay === TODAY_NAME ? ' (Today)' : ''}`;
+            document.getElementById('fitness-routine-meta').textContent = `${routine.focus} • ${routine.exercises.length} exercise${routine.exercises.length === 1 ? '' : 's'}`;
+​
+            const listEl = document.getElementById('fitness-routine-list');
+            if (routine.exercises.length === 0) {
+                listEl.innerHTML = `<div class="p-6 rounded-xl bg-slate-900/50 border border-slate-800 text-sm text-slate-400 text-center">${routine.focus} — No strength exercises scheduled. Click "Add Exercise to Day" above to build one!</div>`;
+                return;
+            }
+​
+            const todayISO = formatISO(new Date());
+            listEl.innerHTML = routine.exercises.map((ex, idx) => {
+                const meta = lib[ex.name];
+                const displayNote = ex.notes !== undefined && ex.notes !== '' ? ex.notes : (meta?.notes || '');
+                const safeName = ex.name.replace(/'/g, "\\'");
+                const safeNotes = displayNote.replace(/'/g, "\\'");
+                const history = appState.workouts.filter(w => w.exercise === ex.name);
+                const todaySets = history.filter(w => w.date === todayISO).reverse();
+                const loggedToday = todaySets.length > 0;
+                const lastSet = history.length > 0 ? history[0] : null;
+                const prSet = history.length > 0
+                    ? history.reduce((best, curr) => ((curr.weight > 0 ? curr.volume : curr.reps) > (best.weight > 0 ? best.volume : best.reps) ? curr : best), history[0])
+                    : null;
+​
+                const defaultWeight = lastSet ? lastSet.weight : ex.targetWeight;
+                const defaultReps = lastSet ? lastSet.reps : ex.reps;
+                const lastSetLabel = lastSet
+                    ? `${lastSet.weight > 0 ? lastSet.weight + ' lbs' : 'BW'} × ${lastSet.reps} <span class="text-slate-500">(${lastSet.date})</span>`
+                    : `${ex.targetWeight > 0 ? ex.targetWeight + ' lbs' : 'BW'} × ${ex.reps} <span class="text-slate-500">(Target)</span>`;
+​
+                const prBadgeHTML = prSet
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/30"><i data-lucide="trophy" class="w-3 h-3"></i> PR: ${prSet.weight > 0 ? prSet.weight + ' lbs' : 'BW'} × ${prSet.reps}</span>`
+                    : '';
+​
+                const loggedRowsHTML = todaySets.map((set, sIdx) => {
+                    const isPRSet = prSet && set.id === prSet.id;
+                    return `
+                    <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/60 border ${isPRSet ? 'border-amber-500/40' : 'border-slate-800/80'}">
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" onclick="unlogSpecificSet('${set.id}')" title="Undo Set ${sIdx + 1}" class="w-5 h-5 rounded-md shrink-0 flex items-center justify-center transition bg-emerald-500 hover:bg-rose-500 text-slate-950 hover:text-white">
+                                <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
+                            </button>
+                            <span class="text-xs font-semibold text-slate-400">Set ${sIdx + 1}:</span>
+                            <span class="text-xs font-bold text-slate-200 line-through decoration-slate-500/70">${set.weight > 0 ? set.weight + ' lbs' : 'BW'} × ${set.reps} reps</span>
+                            ${isPRSet ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/30"><i data-lucide="trophy" class="w-2.5 h-2.5"></i> PR</span>` : ''}
+                        </div>
+                        <span class="text-[11px] font-medium text-emerald-400/80">${set.volume > 0 ? set.volume.toLocaleString() + ' lbs vol' : 'Logged'}</span>
+                    </div>
+                `;
+                }).join('');
+​
+                return `<div class="w-full p-4 rounded-xl ${loggedToday ? 'bg-slate-900/50 border-slate-800/80' : 'bg-slate-900/70 border-slate-800 hover:border-emerald-500/40'} border transition flex flex-col gap-3">
+                    <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800/60">
+                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                            <div class="w-6 h-6 rounded-lg shrink-0 flex items-center justify-center transition ${loggedToday ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'border-2 border-slate-600'}">
+                                ${loggedToday ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                            </div>
+                            <h4 class="text-sm font-bold ${loggedToday ? 'text-slate-400 line-through decoration-slate-500/70' : 'text-white'}">${ex.name}</h4>
+                            ${meta ? `<span class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${meta.primary}</span>` : ''}
+                            ${prBadgeHTML}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <select onchange="setExerciseType(${idx}, this.value)" title="Set type" class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold border focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer ${
+                                ex.setType === 'Superset 1' || ex.setType === 'Superset' ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' :
+                                ex.setType === 'Superset 2' ? 'bg-blue-500/15 border-blue-500/40 text-blue-300' :
+                                ex.setType === 'Superset 3' ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' :
+                                ex.setType === 'Superset 4' ? 'bg-rose-500/15 border-rose-500/40 text-rose-300' :
+                                ex.setType === 'Superset 5' ? 'bg-purple-500/15 border-purple-500/40 text-purple-300' :
+                                'bg-slate-950 border-slate-700 text-slate-300'
+                            }">
+                                <option value="Standard" ${(!ex.setType || ex.setType === 'Standard') ? 'selected' : ''}>Standard</option>
+                                <option value="Superset 1" ${(ex.setType === 'Superset 1' || ex.setType === 'Superset') ? 'selected' : ''}>Superset 1</option>
+                                <option value="Superset 2" ${ex.setType === 'Superset 2' ? 'selected' : ''}>Superset 2</option>
+                                <option value="Superset 3" ${ex.setType === 'Superset 3' ? 'selected' : ''}>Superset 3</option>
+                                <option value="Superset 4" ${ex.setType === 'Superset 4' ? 'selected' : ''}>Superset 4</option>
+                                <option value="Superset 5" ${ex.setType === 'Superset 5' ? 'selected' : ''}>Superset 5</option>
+                            </select>
+                            <button type="button" onclick="removeExerciseFromDay(${idx})" class="p-1.5 text-slate-500 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition" title="Remove exercise from ${selectedFitnessDay}">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="min-w-0 flex-1 pl-8">
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
+                                <span><strong class="text-slate-400 font-medium">Last Set:</strong> ${lastSetLabel}</span>
+                                ${displayNote ? `<span class="text-slate-400"><strong class="font-medium text-slate-500">Notes:</strong> ${displayNote}</span>` : ''}
+                            </div>
+                        </div>
+                        ${!loggedToday ? `
+                            <div class="flex flex-wrap sm:flex-nowrap items-end gap-2 shrink-0 pl-8 lg:pl-0">
+                                <div>
+                                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Weight</label>
+                                    <select id="routine-weight-${idx}" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${buildWeightOptions(defaultWeight)}</select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Reps</label>
+                                    <input type="number" id="routine-reps-${idx}" value="${defaultReps}" min="1" class="w-20 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                                </div>
+                                <button onclick="logRoutineExercise('${safeName}', ${idx}, '${safeNotes}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition whitespace-nowrap">Log Set</button>
+                            </div>
+                        ` : `
+                            <div class="pl-8 lg:pl-0 shrink-0">
+                                <button type="button" onclick="toggleExtraSetRow(${idx})" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition whitespace-nowrap">+ Log Another</button>
+                            </div>
+                        `}
+                    </div>
+                    ${loggedToday ? `
+                        <div class="pl-8 space-y-2">
+                            ${loggedRowsHTML}
+                            <div id="extra-set-row-${idx}" class="hidden flex flex-wrap sm:flex-nowrap items-end gap-2 pt-2 border-t border-slate-800/80">
+                                <div>
+                                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Weight</label>
+                                    <select id="routine-weight-${idx}-extra" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${buildWeightOptions(defaultWeight)}</select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Reps</label>
+                                    <input type="number" id="routine-reps-${idx}-extra" value="${defaultReps}" min="1" class="w-20 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                                </div>
+                                <button onclick="logRoutineExercise('${safeName}', ${idx}, '${safeNotes}', '-extra')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition whitespace-nowrap">Save Set ${todaySets.length + 1}</button>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>`;
+            }).join('');
+        }
+​
+        // ---- Body Weight Log & Chart ----
+        function recomputeRollingAvg() {
+            const sorted = [...appState.bodyWeights].sort((a, b) => a.date.localeCompare(b.date));
+            sorted.forEach((entry, i) => {
+                const slice = sorted.slice(Math.max(0, i - 6), i + 1);
+                const avg = slice.reduce((sum, x) => sum + Number(x.weight), 0) / slice.length;
+                entry.avg7d = Number(avg.toFixed(1));
+            });
+            appState.bodyWeights = sorted;
+        }
+​
+        function handleWeightSubmit(e) {
+            e.preventDefault();
+            const date = document.getElementById('bw-date').value || formatISO(new Date());
+            const weight = Number(document.getElementById('bw-weight').value);
+            if (!weight || weight <= 0) return;
+​
+            const existingIdx = appState.bodyWeights.findIndex(b => b.date === date);
+            if (existingIdx !== -1) {
+                appState.bodyWeights[existingIdx].weight = weight;
+            } else {
+                appState.bodyWeights.push({ date, weight });
+            }
+            recomputeRollingAvg();
+            document.getElementById('bw-weight').value = '';
+            showToast(`Logged ${weight.toFixed(1)} lbs for ${date}`);
+            persistState();
+        }
+​
+        function deleteBodyWeight(date) {
+            appState.bodyWeights = appState.bodyWeights.filter(b => b.date !== date);
+            recomputeRollingAvg();
+            showToast(`Deleted weigh-in for ${date}`);
+            persistState();
+        }
+​
+        function setWeightRange(days) {
+            selectedWeightRange = days;
+            document.querySelectorAll('.bw-range-btn').forEach(btn => {
+                const active = Number(btn.dataset.range) === days;
+                btn.className = active
+                    ? 'bw-range-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-emerald-600 text-white'
+                    : 'bw-range-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition text-slate-400 hover:text-white';
+            });
+            renderWeightChart();
+        }
+​
+        function renderWeightChart() {
+            const sorted = [...appState.bodyWeights].sort((a, b) => a.date.localeCompare(b.date));
+            const cutoff = new Date();
+            cutoff.setDate(cutoff.getDate() - selectedWeightRange);
+            const cutoffISO = formatISO(cutoff);
+            const filtered = sorted.filter(b => b.date >= cutoffISO);
+​
+            const rangeLabel = selectedWeightRange === 30 ? '30D' : selectedWeightRange === 90 ? '3M' : selectedWeightRange === 180 ? '6M' : selectedWeightRange === 270 ? '9M' : '1Y';
+            const deltaLabel = document.getElementById('bw-delta-label');
+            if (deltaLabel) {
+                if (filtered.length >= 2) {
+                    const firstW = Number(filtered[0].weight);
+                    const lastW = Number(filtered[filtered.length - 1].weight);
+                    const diff = lastW - firstW;
+                    const pctChange = firstW > 0 ? (diff / firstW) * 100 : 0;
+                    const sign = diff > 0 ? '+' : '';
+                    deltaLabel.textContent = `${rangeLabel} change: ${sign}${diff.toFixed(1)} lbs (${sign}${pctChange.toFixed(2)}%)`;
+                } else {
+                    deltaLabel.textContent = `Log at least 2 entries in the last ${rangeLabel} to calculate trend`;
+                }
+            }
+​
+            const canvas = document.getElementById('weightChart');
+            if (canvas && typeof Chart !== 'undefined') {
+                const ctx = canvas.getContext('2d');
+                if (weightChartInstance) weightChartInstance.destroy();
+                const showDots = filtered.length <= 35;
+                weightChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: filtered.map(b => b.date),
+                        datasets: [
+                            {
+                                label: 'Body Weight (lbs)',
+                                data: filtered.map(b => b.weight),
+                                borderColor: '#6366f1',
+                                backgroundColor: 'rgba(99, 102, 241, 0.12)',
+                                borderWidth: 2.5,
+                                pointBackgroundColor: '#10b981',
+                                pointRadius: showDots ? 4 : 0,
+                                pointHoverRadius: 5,
+                                fill: true,
+                                tension: 0.3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(51, 65, 85, 0.35)' },
+                                ticks: { color: '#94a3b8', font: { size: 11 }, maxTicksLimit: 8, autoSkip: true }
+                            },
+                            y: { grid: { color: 'rgba(51, 65, 85, 0.35)' }, ticks: { color: '#94a3b8', font: { size: 11 } } }
+                        }
+                    }
+                });
+            }
+​
+            const historyBody = document.getElementById('bw-history-body');
+            const historyCount = document.getElementById('bw-history-count');
+            if (historyBody) {
+                const last30 = [...sorted].reverse().slice(0, 30);
+                if (historyCount) historyCount.textContent = `${last30.length} entr${last30.length === 1 ? 'y' : 'ies'}`;
+                if (last30.length === 0) {
+                    historyBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400 text-sm">No weigh-ins logged yet.</td></tr>`;
+                } else {
+                    historyBody.innerHTML = last30.map((b, idx) => {
+                        const prev = last30[idx + 1];
+                        let pctHTML = `<span class="text-slate-500 text-xs">—</span>`;
+                        if (prev && Number(prev.weight) > 0) {
+                            const pct = ((Number(b.weight) - Number(prev.weight)) / Number(prev.weight)) * 100;
+                            const sign = pct > 0 ? '+' : '';
+                            const color = pct < 0 ? 'text-emerald-400' : (pct > 0 ? 'text-rose-400' : 'text-slate-400');
+                            pctHTML = `<span class="${color} text-xs font-medium">${sign}${pct.toFixed(2)}%</span>`;
+                        }
+                        return `
+                        <tr class="hover:bg-slate-900/50 transition">
+                            <td class="py-2.5 px-3 text-slate-300 font-medium">${b.date}</td>
+                            <td class="py-2.5 px-3 text-white font-bold">${Number(b.weight).toFixed(1)} lbs</td>
+                            <td class="py-2.5 px-3">${pctHTML}</td>
+                            <td class="py-2.5 px-3 text-right">
+                                <button onclick="deleteBodyWeight('${b.date}')" class="p-1 text-slate-500 hover:text-rose-400 transition" title="Delete entry">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    }).join('');
+                }
+            }
+        }
+​
+        // ---- CSV Export ----
+        function exportCSVBackup() {
+            const rows = [['Type', 'Date / Day', 'Name / Exercise', 'Category / Split / Zone', 'Value / Sets×Reps', 'Weight (lbs)', 'Notes / Avg']];
+            appState.workouts.forEach(w => {
+                rows.push(['Workout', w.date, w.exercise, w.split, `${w.sets}x${w.reps}`, w.weight, w.notes || '']);
+            });
+            appState.bodyWeights.forEach(b => {
+                rows.push(['Weight', b.date, 'Body Weight', 'Weigh-In', '', b.weight, `7d avg: ${b.avg7d ?? b.weight}`]);
+            });
+            appState.chores.forEach(c => {
+                rows.push(['Chore', c.frequency, c.name, c.zone, c.done ? 'Done' : 'Pending', '', `${c.mins || 0}m`]);
+            });
+            const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lifeos-hub-backup-${formatISO(new Date())}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV backup downloaded');
+        }
+​
+        function renderAll() {
+            renderDashboard();
+            renderHabits();
+            renderChores();
+            renderFitness();
+            renderMuscleTracker();
+            renderWeightChart();
+            renderManage();
+            updateSidebarCounters();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+​
+        // ---- Muscle Group Volume Tracker & SVG Body Map ----
+        function renderMuscleTracker() {
+            const todayISO = formatISO(new Date());
+            const todayWorkouts = appState.workouts.filter(w => w.date === todayISO);
+            const lib = getActiveLibrary();
+            const counts = {
+                delts: 0, chest: 0, biceps: 0, core: 0, forearms: 0,
+                quads: 0, back: 0, triceps: 0, glutes: 0, hamstrings: 0, calves: 0
+            };
+​
+            let totalSets = 0;
+            todayWorkouts.forEach(w => {
+                const sets = Number(w.sets) || 1;
+                totalSets += sets;
+                const meta = lib[w.exercise] || {};
+                const text = [
+                    w.split || '',
+                    meta.primary || '',
+                    meta.secondary || '',
+                    Array.isArray(meta.muscles) ? meta.muscles.join(' ') : ''
+                ].join(' ').toLowerCase();
+​
+                if (text.includes('delt') || text.includes('shoulder')) counts.delts += sets;
+                if (text.includes('chest') || text.includes('pec')) counts.chest += sets;
+                if (text.includes('bicep')) counts.biceps += sets;
+                if (text.includes('core') || text.includes('ab')) counts.core += sets;
+                if (text.includes('forearm')) counts.forearms += sets;
+                if (text.includes('quad')) counts.quads += sets;
+                if (text.includes('back') || text.includes('lat')) counts.back += sets;
+                if (text.includes('tricep')) counts.triceps += sets;
+                if (text.includes('glute')) counts.glutes += sets;
+                if (text.includes('hamstring') || text.includes('ham')) counts.hamstrings += sets;
+                if (text.includes('calv') || text.includes('calf')) counts.calves += sets;
+            });
+​
+            const totalEl = document.getElementById('muscle-tracker-total');
+            if (totalEl) totalEl.textContent = `${totalSets} total set${totalSets === 1 ? '' : 's'} today`;
+​
+            const heatColor = (n) => {
+                if (n >= 6) return '#10b981';
+                if (n >= 3) return '#059669';
+                if (n >= 1) return '#065f46';
+                return '#1e293b';
+            };
+​
+            const setFill = (selector, val) => {
+                document.querySelectorAll(selector).forEach(el => el.setAttribute('fill', heatColor(val)));
+            };
+​
+            setFill('#bm-front-delts, #bm-side-delts, #bm-rear-delts, .bm-rear-sync', counts.delts);
+            setFill('#bm-chest', counts.chest);
+            setFill('#bm-biceps, .bm-biceps-sync', counts.biceps);
+            setFill('#bm-core', counts.core);
+            setFill('#bm-forearms, .bm-forearms-sync', counts.forearms);
+            setFill('#bm-quads, .bm-quads-sync', counts.quads);
+            setFill('#bm-back', counts.back);
+            setFill('#bm-triceps, .bm-triceps-sync', counts.triceps);
+            setFill('#bm-glutes', counts.glutes);
+            setFill('#bm-hamstrings, .bm-hamstrings-sync', counts.hamstrings);
+            setFill('#bm-calves, .bm-calves-sync', counts.calves);
+​
+            Object.entries(counts).forEach(([key, val]) => {
+                const pt = document.getElementById(`pt-${key}`);
+                if (pt) pt.textContent = val;
+            });
+​
+            const listEl = document.getElementById('muscle-breakdown-list');
+            if (listEl) {
+                const labels = {
+                    chest: 'Chest', back: 'Back', delts: 'Shoulders', biceps: 'Biceps',
+                    triceps: 'Triceps', forearms: 'Forearms', core: 'Core / Abs',
+                    quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves'
+                };
+                listEl.innerHTML = Object.entries(labels).map(([key, label]) => {
+                    const val = counts[key];
+                    return `<div class="p-2.5 rounded-xl border text-xs flex items-center justify-between ${val > 0 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-slate-950/60 border-slate-800 text-slate-400'}">
+                        <span>${label}</span>
+                        <span class="font-bold ${val > 0 ? 'text-emerald-400' : 'text-slate-500'}">${val}</span>
+                    </div>`;
+                }).join('');
+            }
+        }
+​
+        // ---- Bootstrap ----
+        window.addEventListener('DOMContentLoaded', () => {
+            const todayStr = formatISO(new Date());
+            const woDateEl = document.getElementById('wo-date');
+            const bwDateEl = document.getElementById('bw-date');
+            if (woDateEl) woDateEl.value = todayStr;
+            if (bwDateEl) bwDateEl.value = todayStr;
+​
+            const confirmOk = document.getElementById('confirm-ok-btn');
+            if (confirmOk) {
+                confirmOk.addEventListener('click', () => {
+                    const cb = _confirmCallback;
+                    closeConfirm();
+                    if (cb) cb();
+                });
+            }
+​
+            initLocalStorage();
+        });
+​
+        // Register Service Worker for installable PWA support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
