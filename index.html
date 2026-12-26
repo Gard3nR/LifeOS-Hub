@@ -40,7 +40,7 @@
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row selection:bg-emerald-500/30 selection:text-emerald-200">
-​
+
     <!-- Sidebar Navigation (Desktop) -->
     <aside class="hidden md:flex md:flex-col md:w-64 bg-slate-900/80 border-r border-slate-800/80 shrink-0 sticky top-0 h-screen">
         <div class="p-6 border-b border-slate-800/80 flex items-center gap-3">
@@ -52,7 +52,7 @@
                 <p class="text-[11px] text-slate-400">Personal Tracker PWA</p>
             </div>
         </div>
-​
+
         <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
             <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-emerald-600/15 text-emerald-400 border border-emerald-500/20">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
@@ -72,7 +72,7 @@
             <button data-tab="manage" onclick="switchTab('manage')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent">
                 <i data-lucide="sliders" class="w-4 h-4"></i> Manage Lists
             </button>
-​
+
             <!-- Yearly Workout & Perfect Day Streak Counters -->
             <div class="pt-4 mt-4 border-t border-slate-800/80 space-y-2.5">
                 <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
@@ -90,7 +90,7 @@
                         <span id="side-habits-streak" class="font-semibold text-emerald-300">0 days</span>
                     </div>
                 </div>
-​
+
                 <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
                     <div class="flex items-center justify-between text-[11px]">
                         <span class="font-semibold text-slate-300 flex items-center gap-1.5">
@@ -106,7 +106,7 @@
                         <span id="side-chores-streak" class="font-semibold text-indigo-300">0 days</span>
                     </div>
                 </div>
-​
+
                 <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
                     <div class="flex items-center justify-between text-[11px]">
                         <span class="font-semibold text-slate-300 flex items-center gap-1.5">
@@ -122,7 +122,7 @@
                         <span id="side-wo-streak" class="font-semibold text-amber-300">0 days</span>
                     </div>
                 </div>
-​
+
                 <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
                     <div class="flex items-center justify-between text-[11px]">
                         <span class="font-semibold text-slate-300 flex items-center gap-1.5">
@@ -140,7 +140,7 @@
                 </div>
             </div>
         </nav>
-​
+
         <div class="p-4 border-t border-slate-800/80 space-y-2">
             <button onclick="exportCSVBackup()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-xs font-semibold transition">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV Backup
@@ -156,7 +156,7 @@
             </div>
         </div>
     </aside>
-​
+
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col min-w-0 pb-20 md:pb-8">
         <!-- Mobile Top Bar -->
@@ -176,9 +176,9 @@
                 </button>
             </div>
         </header>
-​
+
         <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-​
+
             <!-- ================= DASHBOARD VIEW ================= -->
             <section id="view-dashboard" class="tab-view space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -191,7 +191,7 @@
                         <span>Saved locally on device</span>
                     </div>
                 </div>
-​
+
                 <!-- Summary Metric Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
@@ -204,7 +204,7 @@
                             <div id="dash-habits-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
                         </div>
                     </div>
-​
+
                     <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today's Chores</span>
@@ -215,7 +215,7 @@
                             <div id="dash-chores-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
                         </div>
                     </div>
-​
+
                     <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Workouts Today</span>
@@ -224,7 +224,7 @@
                         <div class="text-2xl font-bold text-white" id="dash-workouts-stat">0 sets</div>
                         <p class="text-xs text-slate-400" id="dash-workouts-vol">0 lbs volume</p>
                     </div>
-​
+
                     <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Latest Weight</span>
@@ -234,7 +234,7 @@
                         <p class="text-xs text-slate-400" id="dash-weight-avg">No entries yet</p>
                     </div>
                 </div>
-​
+
                 <!-- Quick Actions -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
@@ -244,7 +244,7 @@
                         </div>
                         <div id="dash-habits-preview" class="space-y-2 text-sm text-slate-400"></div>
                     </div>
-​
+
                     <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
                         <div class="flex items-center justify-between">
                             <h3 class="text-sm font-semibold text-white">Today's Chore Focus</h3>
@@ -253,7 +253,7 @@
                         <div id="dash-chores-preview" class="space-y-2 text-sm text-slate-400"></div>
                     </div>
                 </div>
-​
+
                 <!-- Daily Meal Log -->
                 <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
                     <div class="flex items-center justify-between">
@@ -265,7 +265,7 @@
                     <div id="dash-meals-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
                 </div>
             </section>
-​
+
             <!-- ================= HABITS VIEW ================= -->
             <section id="view-habits" class="tab-view hidden space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -281,10 +281,10 @@
                         <i data-lucide="plus" class="w-4 h-4"></i> Add Habit
                     </button>
                 </div>
-​
+
                 <!-- Day Tabs -->
                 <div id="habit-day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-​
+
                 <!-- Selected Day Progress Card -->
                 <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
                     <div class="flex items-center justify-between gap-2">
@@ -298,11 +298,11 @@
                         <div id="selected-habit-day-bar" class="h-full rounded-full transition-all duration-500 bg-emerald-500" style="width: 0%"></div>
                     </div>
                 </div>
-​
+
                 <!-- Habits List -->
                 <div id="selected-day-habits-list" class="space-y-2.5"></div>
             </section>
-​
+
             <!-- ================= CHORES VIEW ================= -->
             <section id="view-chores" class="tab-view hidden space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -318,10 +318,10 @@
                         <i data-lucide="plus" class="w-4 h-4"></i> Add Chore
                     </button>
                 </div>
-​
+
                 <!-- Day Tabs -->
                 <div id="chore-day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-​
+
                 <!-- Selected Day Progress Card -->
                 <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
                     <div class="flex items-center justify-between gap-2">
@@ -335,11 +335,11 @@
                         <div id="selected-chore-day-bar" class="h-full rounded-full transition-all duration-500 bg-indigo-500" style="width: 0%"></div>
                     </div>
                 </div>
-​
+
                 <!-- Chores List -->
                 <div id="selected-day-chores-list" class="space-y-2.5"></div>
             </section>
-​
+
             <!-- ================= FITNESS HUB VIEW ================= -->
             <section id="view-fitness" class="tab-view hidden space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -351,7 +351,7 @@
                         <i data-lucide="plus" class="w-4 h-4"></i> Add Exercise to Day
                     </button>
                 </div>
-​
+
                 <!-- Day Routine Card -->
                 <div class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -363,7 +363,7 @@
                     </div>
                     <div id="fitness-routine-list" class="space-y-3"></div>
                 </div>
-​
+
                 <!-- Quick Manual Workout Logger -->
                 <div id="workout-logger-card" class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
                     <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -398,7 +398,7 @@
                         </div>
                     </form>
                 </div>
-​
+
                 <!-- Muscle Group Volume Tracker & Visual Body Map -->
                 <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -429,7 +429,7 @@
                                 <rect x="107" y="123" width="15" height="48" rx="5" fill="#1e293b" stroke="#475569" class="bm-quads-sync"/>
                                 <rect x="89" y="175" width="12" height="40" rx="4" fill="#1e293b" stroke="#475569"/>
                                 <rect x="109" y="175" width="12" height="40" rx="4" fill="#1e293b" stroke="#475569"/>
-​
+
                                 <!-- Front Pointers -->
                                 <line x1="84" y1="62" x2="48" y2="54" stroke="#64748b" stroke-width="1"/>
                                 <text x="45" y="57" text-anchor="end" fill="#cbd5e1" font-size="9">Delts <tspan id="pt-delts" fill="#10b981" font-weight="700">0</tspan></text>
@@ -443,7 +443,7 @@
                                 <text x="45" y="123" text-anchor="end" fill="#cbd5e1" font-size="9">Forearm <tspan id="pt-forearms" fill="#10b981" font-weight="700">0</tspan></text>
                                 <line x1="94" y1="150" x2="48" y2="156" stroke="#64748b" stroke-width="1"/>
                                 <text x="45" y="159" text-anchor="end" fill="#cbd5e1" font-size="9">Quads <tspan id="pt-quads" fill="#10b981" font-weight="700">0</tspan></text>
-​
+
                                 <!-- Back View Figure -->
                                 <text x="315" y="18" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">BACK</text>
                                 <circle cx="315" cy="40" r="13" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
@@ -457,7 +457,7 @@
                                 <rect x="317" y="123" width="15" height="48" rx="5" fill="#1e293b" stroke="#475569" class="bm-hamstrings-sync"/>
                                 <rect id="bm-calves" x="299" y="175" width="12" height="40" rx="4" fill="#1e293b" stroke="#475569"/>
                                 <rect x="319" y="175" width="12" height="40" rx="4" fill="#1e293b" stroke="#475569" class="bm-calves-sync"/>
-​
+
                                 <!-- Back Pointers -->
                                 <line x1="322" y1="72" x2="365" y2="66" stroke="#64748b" stroke-width="1"/>
                                 <text x="368" y="69" fill="#cbd5e1" font-size="9">Back <tspan id="pt-back" fill="#10b981" font-weight="700">0</tspan></text>
@@ -476,14 +476,14 @@
                     </div>
                 </div>
             </section>
-​
+
             <!-- ================= WEIGHT LOG VIEW ================= -->
             <section id="view-weight" class="tab-view hidden space-y-6">
                 <div>
                     <h2 class="text-2xl font-bold tracking-tight text-white">Weight Log</h2>
                     <p class="text-sm text-slate-400 mt-0.5">Track daily weigh-ins and percentage change over time.</p>
                 </div>
-​
+
                 <!-- Log Weight Form -->
                 <form onsubmit="handleWeightSubmit(event)" class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                     <div>
@@ -496,7 +496,7 @@
                     </div>
                     <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition">Add Weight</button>
                 </form>
-​
+
                 <!-- Chart Card -->
                 <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -516,7 +516,7 @@
                         <canvas id="weightChart"></canvas>
                     </div>
                 </div>
-​
+
                 <!-- Recent Weigh-Ins (Last 30 Entries) -->
                 <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
                     <div class="flex items-center justify-between">
@@ -538,14 +538,14 @@
                     </div>
                 </div>
             </section>
-​
+
             <!-- ================= MANAGE LISTS & EXERCISE DB VIEW ================= -->
             <section id="view-manage" class="tab-view hidden space-y-6">
                 <div>
                     <h2 class="text-2xl font-bold tracking-tight text-white">Manage Lists & Muscle Database</h2>
                     <p class="text-sm text-slate-400 mt-0.5">Customize your habit categories, chore zones, and build exercises with exact muscle checkboxes.</p>
                 </div>
-​
+
                 <!-- Existing Habits & Chores Managers (with Easy Day Scheduling) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <!-- Existing Habits -->
@@ -559,7 +559,7 @@
                         <p class="text-[11px] text-slate-400">Toggle day buttons to choose which days each habit appears.</p>
                         <div id="manage-habits-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
                     </div>
-​
+
                     <!-- Existing Chores + Quick Day Switcher -->
                     <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-3">
                         <div class="flex items-center justify-between">
@@ -572,7 +572,7 @@
                         <div id="manage-chores-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
                     </div>
                 </div>
-​
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <!-- Habit Categories Manager -->
                     <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
@@ -585,7 +585,7 @@
                         </form>
                         <div id="manage-habit-cats-list" class="flex flex-wrap gap-2"></div>
                     </div>
-​
+
                     <!-- Chore Zones Manager -->
                     <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
                         <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -598,7 +598,7 @@
                         <div id="manage-chore-zones-list" class="flex flex-wrap gap-2"></div>
                     </div>
                 </div>
-​
+
                 <!-- Exercise Database Builder with Muscle Checkboxes -->
                 <div class="p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-4">
                     <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -628,7 +628,7 @@
             </section>
         </main>
     </div>
-​
+
     <!-- Bottom Navigation (Mobile) -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-800 grid grid-cols-6 px-1 py-1.5">
         <button data-tab="dashboard" onclick="switchTab('dashboard')" class="mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium text-emerald-400">
@@ -650,9 +650,9 @@
             <i data-lucide="sliders" class="w-4 h-4 mb-0.5"></i> Edit
         </button>
     </nav>
-​
+
     <!-- ================= MODALS ================= -->
-​
+
     <!-- Habit Modal -->
     <div id="habit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
         <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
@@ -688,7 +688,7 @@
             </form>
         </div>
     </div>
-​
+
     <!-- Chore Modal -->
     <div id="chore-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
         <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
@@ -731,7 +731,7 @@
             </form>
         </div>
     </div>
-​
+
     <!-- Exercise Builder Modal -->
     <div id="exercise-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
         <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
@@ -783,7 +783,7 @@
             </form>
         </div>
     </div>
-​
+
     <!-- Custom Confirm Modal (no alert/confirm) -->
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
         <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 shadow-2xl">
@@ -795,13 +795,13 @@
             </div>
         </div>
     </div>
-​
+
     <!-- Toast Notification -->
     <div id="toast" class="hidden fixed top-4 right-4 z-50 items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl text-xs font-medium text-white">
         <i id="toast-icon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
         <span id="toast-msg"></span>
     </div>
-​
+
     <!-- ================= APPLICATION LOGIC ================= -->
     <script>
         // ---- Constants & Core State ----
@@ -815,7 +815,7 @@
             'Delts (Side)', 'Forearms', 'Glutes', 'Hamstrings',
             'Lats', 'Quads', 'Traps', 'Triceps'
         ];
-​
+
         let selectedHabitDay = TODAY_NAME;
         let selectedChoreDay = TODAY_NAME;
         let selectedFitnessDay = TODAY_NAME;
@@ -823,7 +823,7 @@
         let weekOffset = 0;
         let weightChartInstance = null;
         let _confirmCallback = null;
-​
+
         const EXERCISE_LIBRARY = {
             'Barbell Bench Press': { primary: 'Chest', secondary: 'Triceps, Front Delts' },
             'Bent-Over Barbell Row': { primary: 'Back', secondary: 'Biceps, Rear Delts' },
@@ -832,7 +832,7 @@
             'Overhead Dumbbell Press': { primary: 'Shoulders', secondary: 'Triceps, Core' },
             'Plank Hold': { primary: 'Core', secondary: 'Shoulders, Glutes' }
         };
-​
+
         const DAILY_ROUTINES = {
             Monday: {
                 focus: 'Upper Body Strength',
@@ -860,7 +860,7 @@
             Saturday: { focus: 'Rest Day', exercises: [] },
             Sunday: { focus: 'Rest Day', exercises: [] }
         };
-​
+
         const DEFAULT_STATE = {
             habits: [
                 { id: 'h1', name: 'Brush teeth', category: 'Health', mins: 5 },
@@ -883,9 +883,9 @@
             exerciseLibrary: structuredClone(EXERCISE_LIBRARY),
             dailyRoutines: structuredClone(DAILY_ROUTINES)
         };
-​
+
         let appState = structuredClone(DEFAULT_STATE);
-​
+
         // ---- Utility Helpers ----
         function formatISO(date) {
             const d = new Date(date);
@@ -894,20 +894,20 @@
             const day = String(d.getDate()).padStart(2, '0');
             return `${y}-${m}-${day}`;
         }
-​
+
         function getCurrentWeekMonday() {
             const now = new Date();
             const day = now.getDay();
             const diff = now.getDate() - day + (weekOffset * 7);
             return new Date(now.getFullYear(), now.getMonth(), diff);
         }
-​
+
         function getProgressColor(pct) {
             if (pct >= 80) return 'bg-emerald-500';
             if (pct >= 40) return 'bg-amber-400';
             return 'bg-rose-500';
         }
-​
+
         function getHabitCategoryBadgeClasses(cat) {
             const map = {
                 'Health': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
@@ -917,7 +917,7 @@
             };
             return map[cat] || 'bg-slate-800 text-slate-300 border-slate-700';
         }
-​
+
         function getZoneBadgeClasses(zone) {
             const map = {
                 'Kitchen': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
@@ -927,7 +927,7 @@
             };
             return map[zone] || 'bg-slate-800 text-slate-300 border-slate-700';
         }
-​
+
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
             const msgEl = document.getElementById('toast-msg');
@@ -947,7 +947,7 @@
                 toast.classList.remove('flex');
             }, 2600);
         }
-​
+
         function openConfirm(title, msg, onConfirm) {
             document.getElementById('confirm-title').textContent = title;
             document.getElementById('confirm-msg').textContent = msg;
@@ -956,30 +956,30 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
-​
+
         function closeConfirm() {
             const modal = document.getElementById('confirm-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             _confirmCallback = null;
         }
-​
+
         function setSyncStatus(text, dotColor) {
             const textEl = document.getElementById('sync-text');
             const dotEl = document.getElementById('sync-dot');
             if (textEl) textEl.textContent = text;
             if (dotEl) dotEl.className = `w-2 h-2 rounded-full ${dotColor}`;
         }
-​
+
         // ---- Library & Routine Helpers ----
         function getActiveLibrary() {
             return appState.exerciseLibrary || EXERCISE_LIBRARY;
         }
-​
+
         function getActiveRoutines() {
             return appState.dailyRoutines || DAILY_ROUTINES;
         }
-​
+
         function refreshExerciseSelect() {
             const sel = document.getElementById('wo-exercise-select');
             if (!sel) return;
@@ -993,7 +993,7 @@
             }
             onExerciseSelectChange(sel.value);
         }
-​
+
         function onExerciseSelectChange(val) {
             const customInput = document.getElementById('wo-exercise-custom');
             if (customInput) {
@@ -1001,13 +1001,13 @@
             }
             updateSplitFromExercise(val);
         }
-​
+
         // ---- Habits Logic ----
         function isHabitScheduledForDay(habit, dayName) {
             if (!habit.days || !Array.isArray(habit.days) || habit.days.length === 0) return true;
             return habit.days.includes(dayName);
         }
-​
+
         function toggleHabitDay(habitId, dayName) {
             const h = appState.habits.find(x => x.id === habitId);
             if (!h) return;
@@ -1025,26 +1025,26 @@
             }
             persistState();
         }
-​
+
         function changeWeek(delta) {
             weekOffset += delta;
             renderHabits();
             renderChores();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
-​
+
         function selectHabitDay(day) {
             selectedHabitDay = day;
             renderHabits();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
-​
+
         function selectChoreDay(day) {
             selectedChoreDay = day;
             renderChores();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
-​
+
         function toggleHabitLog(habitId, dayIdx) {
             const mon = getCurrentWeekMonday();
             const weekKey = formatISO(mon);
@@ -1055,7 +1055,7 @@
             appState.habitLogs[weekKey][habitId][dayIdx] = !appState.habitLogs[weekKey][habitId][dayIdx];
             persistState();
         }
-​
+
         function openHabitModal(habitId = null) {
             syncCategoryAndZoneSelects();
             const titleEl = document.getElementById('habit-modal-title');
@@ -1081,13 +1081,13 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
-​
+
         function closeHabitModal() {
             const modal = document.getElementById('habit-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
-​
+
         function saveHabitModal(e) {
             e.preventDefault();
             const id = document.getElementById('habit-id-input').value;
@@ -1106,7 +1106,7 @@
             closeHabitModal();
             persistState();
         }
-​
+
         function deleteHabit(id) {
             const h = appState.habits.find(x => x.id === id);
             if (!h) return;
@@ -1116,7 +1116,7 @@
                 persistState();
             });
         }
-​
+
         function renderHabits() {
             const mon = getCurrentWeekMonday();
             const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
@@ -1147,7 +1147,7 @@
             const doneCount = dayHabits.filter(h => !!(logs[h.id] && logs[h.id][dayIdx])).length;
             const total = dayHabits.length;
             const pct = total ? Math.round((doneCount / total) * 100) : 0;
-​
+
             const titleEl = document.getElementById('selected-habit-day-title');
             const metaEl = document.getElementById('selected-habit-day-meta');
             const pctEl = document.getElementById('selected-habit-day-pct');
@@ -1159,7 +1159,7 @@
                 barEl.style.width = `${pct}%`;
                 barEl.className = `h-full rounded-full transition-all duration-500 ${getProgressColor(pct)}`;
             }
-​
+
             const listEl = document.getElementById('selected-day-habits-list');
             if (!listEl) return;
             if (total === 0) {
@@ -1188,14 +1188,14 @@
                 </div>`;
             }).join('');
         }
-​
+
         function toggleChoreDone(id) {
             const c = appState.chores.find(x => x.id === id);
             if (!c) return;
             c.done = !c.done;
             persistState();
         }
-​
+
         function openChoreModal(choreId = null) {
             syncCategoryAndZoneSelects();
             const titleEl = document.getElementById('chore-modal-title');
@@ -1224,13 +1224,13 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
-​
+
         function closeChoreModal() {
             const modal = document.getElementById('chore-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
-​
+
         function saveChoreModal(e) {
             e.preventDefault();
             const id = document.getElementById('chore-id-input').value;
@@ -1250,7 +1250,7 @@
             closeChoreModal();
             persistState();
         }
-​
+
         function deleteChore(id) {
             const c = appState.chores.find(x => x.id === id);
             if (!c) return;
@@ -1260,7 +1260,7 @@
                 persistState();
             });
         }
-​
+
         function renderChores() {
             const mon = getCurrentWeekMonday();
             const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
@@ -1326,7 +1326,7 @@
                 </div>
             `).join('');
         }
-​
+
         // ---- Persistence (localStorage) ----
         function persistState() {
             renderAll();
@@ -1339,7 +1339,7 @@
                 showToast('Could not save data locally', true);
             }
         }
-​
+
         function initLocalStorage() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -1370,7 +1370,7 @@
             refreshExerciseSelect();
             renderAll();
         }
-​
+
         function resetToSampleData() {
             openConfirm('Reset Sample Data', 'Restore all starter habits, chores, workout routines, and clear logged history on this device?', () => {
                 appState = structuredClone(DEFAULT_STATE);
@@ -1379,31 +1379,31 @@
                 showToast('Restored starter data');
             });
         }
-​
+
         // ---- Navigation ----
         function switchTab(tab) {
             document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
             const target = document.getElementById(`view-${tab}`);
             if (target) target.classList.remove('hidden');
-​
+
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const active = btn.dataset.tab === tab;
                 btn.className = active
                     ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-emerald-600/15 text-emerald-400 border border-emerald-500/20'
                     : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:text-white hover:bg-slate-800/70 border border-transparent';
             });
-​
+
             document.querySelectorAll('.mob-nav-btn').forEach(btn => {
                 const active = btn.dataset.tab === tab;
                 btn.className = active
                     ? 'mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-emerald-400'
                     : 'mob-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium text-slate-400';
             });
-​
+
             if (tab === 'weight') renderWeightChart();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
-​
+
         // ---- Dashboard ----
         const DASHBOARD_GREETINGS = [
             "Rise and shine — let's make today count!",
@@ -1414,13 +1414,13 @@
             "Make today a great one!",
             "Let's get after it today!"
         ];
-​
+
         function getDailyGreeting() {
             const now = new Date();
             const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
             return DASHBOARD_GREETINGS[daySeed % DASHBOARD_GREETINGS.length];
         }
-​
+
         function renderDashboard() {
             const greetingEl = document.getElementById('dashboard-greeting');
             if (greetingEl) {
@@ -1430,7 +1430,7 @@
             if (dateEl) {
                 dateEl.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
             }
-​
+
             const mon = getCurrentWeekMonday();
             const weekKey = formatISO(mon);
             const logs = appState.habitLogs[weekKey] || {};
@@ -1439,18 +1439,18 @@
             const doneHabits = todayHabits.filter(h => !!(logs[h.id] && logs[h.id][todayIdx])).length;
             const totalHabits = todayHabits.length;
             const hPct = totalHabits ? Math.round((doneHabits / totalHabits) * 100) : 0;
-​
+
             document.getElementById('dash-habits-stat').textContent = `${doneHabits}/${totalHabits}`;
             document.getElementById('dash-habits-bar').style.width = `${hPct}%`;
-​
+
             const todayChores = appState.chores.filter(c => c.frequency === TODAY_NAME);
             const doneChores = todayChores.filter(c => c.done).length;
             const cPct = todayChores.length ? Math.round((doneChores / todayChores.length) * 100) : 0;
-​
+
             document.getElementById('dash-chores-stat').textContent = `${doneChores}/${todayChores.length}`;
             const dashChoresBar = document.getElementById('dash-chores-bar');
             if (dashChoresBar) dashChoresBar.style.width = `${cPct}%`;
-​
+
             // Latest Weight & % Change on Dashboard
             const dashWeightStat = document.getElementById('dash-weight-stat');
             const dashWeightAvg = document.getElementById('dash-weight-avg');
@@ -1474,7 +1474,7 @@
                     dashWeightAvg.textContent = 'No entries yet';
                 }
             }
-​
+
             // Previews: Top 3 unchecked first, then checked items crossed off at the bottom
             const hPrev = document.getElementById('dash-habits-preview');
             if (hPrev) {
@@ -1494,7 +1494,7 @@
                     </button>`;
                 }).join('') || '<p class="text-xs text-slate-500">No habits scheduled for today.</p>';
             }
-​
+
             const cPrev = document.getElementById('dash-chores-preview');
             if (cPrev) {
                 const uncheckedChores = todayChores.filter(c => !c.done);
@@ -1513,10 +1513,10 @@
                     </button>`;
                 }).join('') || '<p class="text-xs text-slate-500">No chores scheduled for today.</p>';
             }
-​
+
             renderMealLog();
         }
-​
+
         // ---- Daily Meal Log ----
         function toggleMeal(meal) {
             const todayISO = formatISO(new Date());
@@ -1525,7 +1525,7 @@
             appState.mealLogs[todayISO][meal] = !appState.mealLogs[todayISO][meal];
             persistState();
         }
-​
+
         function renderMealLog() {
             const grid = document.getElementById('dash-meals-grid');
             const stat = document.getElementById('dash-meals-stat');
@@ -1534,13 +1534,13 @@
             const mealsToday = (appState.mealLogs && appState.mealLogs[todayISO]) || {};
             const doneCount = MEAL_NAMES.filter(m => !!mealsToday[m]).length;
             if (stat) stat.textContent = `${doneCount}/${MEAL_NAMES.length} logged`;
-​
+
             // Move logged meals to the back of the list while preserving original order within each group
             const orderedMeals = [
                 ...MEAL_NAMES.filter(m => !mealsToday[m]),
                 ...MEAL_NAMES.filter(m => !!mealsToday[m])
             ];
-​
+
             grid.innerHTML = orderedMeals.map(m => {
                 const done = !!mealsToday[m];
                 return `<button onclick="toggleMeal('${m}')" class="flex items-center gap-2.5 p-3 rounded-xl border transition text-left ${done ? 'bg-amber-500/15 border-amber-500/40 text-amber-200 opacity-75' : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-amber-500/30'}">
@@ -1551,7 +1551,7 @@
                 </button>`;
             }).join('');
         }
-​
+
         // ---- Sidebar Counters & Streaks ----
         function computeStreakFromSet(dateSet) {
             const today = new Date();
@@ -1566,19 +1566,19 @@
             }
             return streak;
         }
-​
+
         function updateSidebarCounters() {
             const now = new Date();
             const currentYear = String(now.getFullYear());
             const todayISO = formatISO(now);
-​
+
             // 1. Workouts this calendar year (unique dates with at least 1 logged set)
             const workoutDates = new Set(appState.workouts.map(w => w.date).filter(Boolean));
             const yearWorkoutCount = [...workoutDates].filter(d => d.startsWith(currentYear)).length;
             const woGoal = 150;
             const woPct = Math.min(100, Math.round((yearWorkoutCount / woGoal) * 100));
             const woStreak = computeStreakFromSet(workoutDates);
-​
+
             const woYearEl = document.getElementById('side-wo-year');
             const woCountEl = document.getElementById('side-wo-count');
             const woBarEl = document.getElementById('side-wo-bar');
@@ -1587,7 +1587,7 @@
             if (woCountEl) woCountEl.textContent = `${yearWorkoutCount} / ${woGoal}`;
             if (woBarEl) woBarEl.style.width = `${woPct}%`;
             if (woStreakEl) woStreakEl.textContent = `${woStreak} day${woStreak === 1 ? '' : 's'}`;
-​
+
             // 2. Habits completed days (all habits done today)
             if (!appState.habitPerfectDays) appState.habitPerfectDays = {};
             const mon = getCurrentWeekMonday();
@@ -1601,20 +1601,20 @@
             } else {
                 delete appState.habitPerfectDays[todayISO];
             }
-​
+
             const habitDates = new Set(Object.keys(appState.habitPerfectDays).filter(d => appState.habitPerfectDays[d]));
             const habitYearCount = [...habitDates].filter(d => d.startsWith(currentYear)).length;
             const habitGoal = 150;
             const habitPct = Math.min(100, Math.round((habitYearCount / habitGoal) * 100));
             const habitStreak = computeStreakFromSet(habitDates);
-​
+
             const hCountEl = document.getElementById('side-habits-count');
             const hBarEl = document.getElementById('side-habits-bar');
             const hStreakEl = document.getElementById('side-habits-streak');
             if (hCountEl) hCountEl.textContent = `${habitYearCount} / ${habitGoal}`;
             if (hBarEl) hBarEl.style.width = `${habitPct}%`;
             if (hStreakEl) hStreakEl.textContent = `${habitStreak} day${habitStreak === 1 ? '' : 's'}`;
-​
+
             // 3. Chores completed days (all of today's scheduled chores done)
             if (!appState.chorePerfectDays) appState.chorePerfectDays = {};
             const todayChores = appState.chores.filter(c => c.frequency === TODAY_NAME);
@@ -1624,27 +1624,27 @@
             } else {
                 delete appState.chorePerfectDays[todayISO];
             }
-​
+
             const choreDates = new Set(Object.keys(appState.chorePerfectDays).filter(d => appState.chorePerfectDays[d]));
             const choreYearCount = [...choreDates].filter(d => d.startsWith(currentYear)).length;
             const choreGoal = 150;
             const chorePct = Math.min(100, Math.round((choreYearCount / choreGoal) * 100));
             const choreStreak = computeStreakFromSet(choreDates);
-​
+
             const cCountEl = document.getElementById('side-chores-count');
             const cBarEl = document.getElementById('side-chores-bar');
             const cStreakEl = document.getElementById('side-chores-streak');
             if (cCountEl) cCountEl.textContent = `${choreYearCount} / ${choreGoal}`;
             if (cBarEl) cBarEl.style.width = `${chorePct}%`;
             if (cStreakEl) cStreakEl.textContent = `${choreStreak} day${choreStreak === 1 ? '' : 's'}`;
-​
+
             // 4. Weigh-Ins this calendar year (unique dates with a logged body weight)
             const bwDates = new Set(appState.bodyWeights.map(b => b.date).filter(Boolean));
             const bwYearCount = [...bwDates].filter(d => d.startsWith(currentYear)).length;
             const bwGoal = 150;
             const bwPct = Math.min(100, Math.round((bwYearCount / bwGoal) * 100));
             const bwStreak = computeStreakFromSet(bwDates);
-​
+
             const bwCountEl = document.getElementById('side-bw-count');
             const bwBarEl = document.getElementById('side-bw-bar');
             const bwStreakEl = document.getElementById('side-bw-streak');
@@ -1652,7 +1652,7 @@
             if (bwBarEl) bwBarEl.style.width = `${bwPct}%`;
             if (bwStreakEl) bwStreakEl.textContent = `${bwStreak} day${bwStreak === 1 ? '' : 's'}`;
         }
-​
+
         // ---- Manage Lists & Muscle Database ----
         function syncCategoryAndZoneSelects() {
             const hSel = document.getElementById('habit-cat-input');
@@ -1668,7 +1668,7 @@
                 if (cur && appState.choreZones.includes(cur)) cSel.value = cur;
             }
         }
-​
+
         function addHabitCategory(e) {
             e.preventDefault();
             const val = document.getElementById('new-habit-cat').value.trim();
@@ -1680,12 +1680,12 @@
                 persistState();
             }
         }
-​
+
         function removeHabitCategory(cat) {
             appState.habitCategories = appState.habitCategories.filter(c => c !== cat);
             persistState();
         }
-​
+
         function addChoreZone(e) {
             e.preventDefault();
             const val = document.getElementById('new-chore-zone').value.trim();
@@ -1697,12 +1697,12 @@
                 persistState();
             }
         }
-​
+
         function removeChoreZone(zone) {
             appState.choreZones = appState.choreZones.filter(z => z !== zone);
             persistState();
         }
-​
+
         function rescheduleChore(choreId, newDay) {
             const c = appState.chores.find(x => x.id === choreId);
             if (!c || c.frequency === newDay) return;
@@ -1710,7 +1710,7 @@
             showToast(`Moved "${c.name}" to ${newDay}`);
             persistState();
         }
-​
+
         function saveDbExercise(e) {
             e.preventDefault();
             const originalName = document.getElementById('db-ex-original-name').value;
@@ -1733,7 +1733,7 @@
             showToast(`${originalName ? 'Updated' : 'Saved'} "${name}" in library`);
             persistState();
         }
-​
+
         function editDbExercise(name) {
             const meta = getActiveLibrary()[name];
             if (!meta) return;
@@ -1755,7 +1755,7 @@
             if (cancelBtn) cancelBtn.classList.remove('hidden');
             document.getElementById('db-ex-name').focus();
         }
-​
+
         function syncNoteToRoutines(oldName, newNote, newName = null) {
             if (!appState.dailyRoutines) return;
             Object.values(appState.dailyRoutines).forEach(routine => {
@@ -1768,7 +1768,7 @@
                 });
             });
         }
-​
+
         function saveDbExerciseNote(name, noteText) {
             if (!appState.exerciseLibrary) appState.exerciseLibrary = structuredClone(EXERCISE_LIBRARY);
             if (!appState.exerciseLibrary[name]) return;
@@ -1778,7 +1778,7 @@
             showToast(trimmed ? `Saved note for "${name}"` : `Cleared note for "${name}"`);
             persistState();
         }
-​
+
         function deleteDbExerciseNote(name) {
             openConfirm('Delete Note', `Remove the saved note from "${name}"?`, () => {
                 if (!appState.exerciseLibrary) appState.exerciseLibrary = structuredClone(EXERCISE_LIBRARY);
@@ -1789,7 +1789,7 @@
                 persistState();
             });
         }
-​
+
         function renderManage() {
             syncCategoryAndZoneSelects();
             const hList = document.getElementById('manage-habit-cats-list');
@@ -1902,7 +1902,7 @@
                 }).join('');
             }
         }
-​
+
         function updateSplitFromExercise(exName) {
             const meta = getActiveLibrary()[exName];
             const splitStr = meta ? `${meta.primary} / ${meta.secondary}` : 'Custom / General';
@@ -1911,13 +1911,13 @@
             if (display) display.textContent = splitStr;
             if (hidden) hidden.value = splitStr;
         }
-​
+
         function selectFitnessDay(day) {
             selectedFitnessDay = day;
             renderFitness();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
-​
+
         function openExerciseModal() {
             document.getElementById('exercise-modal-title').textContent = `Add Exercise to ${selectedFitnessDay}`;
             document.getElementById('ex-name-input').value = '';
@@ -1940,13 +1940,13 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
-​
+
         function closeExerciseModal() {
             const modal = document.getElementById('exercise-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
-​
+
         function saveExerciseModal(e) {
             e.preventDefault();
             const name = document.getElementById('ex-name-input').value.trim();
@@ -1957,27 +1957,27 @@
             const targetWeight = Number(document.getElementById('ex-weight-input').value) || 0;
             const notes = document.getElementById('ex-notes-input').value.trim();
             if (!name) return;
-​
+
             if (!appState.exerciseLibrary) appState.exerciseLibrary = structuredClone(EXERCISE_LIBRARY);
             if (!appState.dailyRoutines) appState.dailyRoutines = structuredClone(DAILY_ROUTINES);
-​
+
             appState.exerciseLibrary[name] = { primary, secondary };
             const copyDays = Array.from(document.querySelectorAll('.ex-copy-day-cb:checked')).map(cb => cb.value);
             const targetDays = [selectedFitnessDay, ...copyDays];
-​
+
             targetDays.forEach(day => {
                 if (!appState.dailyRoutines[day]) {
                     appState.dailyRoutines[day] = { focus: 'Custom Routine', exercises: [] };
                 }
                 appState.dailyRoutines[day].exercises.push({ name, sets, reps, targetWeight, notes, setType: 'Standard' });
             });
-​
+
             closeExerciseModal();
             refreshExerciseSelect();
             persistState();
             showToast(`Added ${name} to ${targetDays.length > 1 ? targetDays.length + ' days' : selectedFitnessDay}`);
         }
-​
+
         function setExerciseType(idx, type) {
             if (!appState.dailyRoutines) appState.dailyRoutines = structuredClone(DAILY_ROUTINES);
             const routine = appState.dailyRoutines[selectedFitnessDay];
@@ -1985,7 +1985,7 @@
             routine.exercises[idx].setType = type;
             persistState();
         }
-​
+
         function removeExerciseFromDay(idx) {
             if (!appState.dailyRoutines) appState.dailyRoutines = structuredClone(DAILY_ROUTINES);
             const routine = appState.dailyRoutines[selectedFitnessDay];
@@ -1997,7 +1997,7 @@
                 persistState();
             });
         }
-​
+
         function logRoutineExercise(exName, idx, notes, rowSuffix = '') {
             const wInput = document.getElementById(`routine-weight-${idx}${rowSuffix}`);
             const rInput = document.getElementById(`routine-reps-${idx}${rowSuffix}`);
@@ -2017,7 +2017,7 @@
             showToast(`Logged ${exName}: ${weight > 0 ? weight + ' lbs × ' : 'BW × '}${reps}`);
             persistState();
         }
-​
+
         function unlogSpecificSet(workoutId) {
             const idx = appState.workouts.findIndex(w => w.id === workoutId);
             if (idx === -1) return;
@@ -2026,12 +2026,12 @@
             showToast(`Removed ${removed.exercise} set`);
             persistState();
         }
-​
+
         function toggleExtraSetRow(idx) {
             const row = document.getElementById(`extra-set-row-${idx}`);
             if (row) row.classList.toggle('hidden');
         }
-​
+
         function buildWeightOptions(selectedVal) {
             const steps = [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 115, 135, 155, 185, 205, 225];
             const selNum = Number(selectedVal) || 0;
@@ -2043,7 +2043,7 @@
                 `<option value="${val}" ${val === selNum ? 'selected' : ''}>${val === 0 ? 'BW (0)' : val + ' lbs'}</option>`
             ).join('');
         }
-​
+
         function renderFitness() {
             const routines = getActiveRoutines();
             const lib = getActiveLibrary();
@@ -2062,17 +2062,17 @@
                     </button>`;
                 }).join('');
             }
-​
+
             const routine = routines[selectedFitnessDay] || { focus: 'Rest Day', exercises: [] };
             document.getElementById('fitness-routine-title').innerHTML = `<i data-lucide="clipboard-list" class="w-4 h-4 text-emerald-400"></i> ${selectedFitnessDay}'s Routine${selectedFitnessDay === TODAY_NAME ? ' (Today)' : ''}`;
             document.getElementById('fitness-routine-meta').textContent = `${routine.focus} • ${routine.exercises.length} exercise${routine.exercises.length === 1 ? '' : 's'}`;
-​
+
             const listEl = document.getElementById('fitness-routine-list');
             if (routine.exercises.length === 0) {
                 listEl.innerHTML = `<div class="p-6 rounded-xl bg-slate-900/50 border border-slate-800 text-sm text-slate-400 text-center">${routine.focus} — No strength exercises scheduled. Click "Add Exercise to Day" above to build one!</div>`;
                 return;
             }
-​
+
             const todayISO = formatISO(new Date());
             listEl.innerHTML = routine.exercises.map((ex, idx) => {
                 const meta = lib[ex.name];
@@ -2086,17 +2086,17 @@
                 const prSet = history.length > 0
                     ? history.reduce((best, curr) => ((curr.weight > 0 ? curr.volume : curr.reps) > (best.weight > 0 ? best.volume : best.reps) ? curr : best), history[0])
                     : null;
-​
+
                 const defaultWeight = lastSet ? lastSet.weight : ex.targetWeight;
                 const defaultReps = lastSet ? lastSet.reps : ex.reps;
                 const lastSetLabel = lastSet
                     ? `${lastSet.weight > 0 ? lastSet.weight + ' lbs' : 'BW'} × ${lastSet.reps} <span class="text-slate-500">(${lastSet.date})</span>`
                     : `${ex.targetWeight > 0 ? ex.targetWeight + ' lbs' : 'BW'} × ${ex.reps} <span class="text-slate-500">(Target)</span>`;
-​
+
                 const prBadgeHTML = prSet
                     ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/30"><i data-lucide="trophy" class="w-3 h-3"></i> PR: ${prSet.weight > 0 ? prSet.weight + ' lbs' : 'BW'} × ${prSet.reps}</span>`
                     : '';
-​
+
                 const loggedRowsHTML = todaySets.map((set, sIdx) => {
                     const isPRSet = prSet && set.id === prSet.id;
                     return `
@@ -2113,7 +2113,7 @@
                     </div>
                 `;
                 }).join('');
-​
+
                 return `<div class="w-full p-4 rounded-xl ${loggedToday ? 'bg-slate-900/50 border-slate-800/80' : 'bg-slate-900/70 border-slate-800 hover:border-emerald-500/40'} border transition flex flex-col gap-3">
                     <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800/60">
                         <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -2189,7 +2189,7 @@
                 </div>`;
             }).join('');
         }
-​
+
         // ---- Body Weight Log & Chart ----
         function recomputeRollingAvg() {
             const sorted = [...appState.bodyWeights].sort((a, b) => a.date.localeCompare(b.date));
@@ -2200,13 +2200,13 @@
             });
             appState.bodyWeights = sorted;
         }
-​
+
         function handleWeightSubmit(e) {
             e.preventDefault();
             const date = document.getElementById('bw-date').value || formatISO(new Date());
             const weight = Number(document.getElementById('bw-weight').value);
             if (!weight || weight <= 0) return;
-​
+
             const existingIdx = appState.bodyWeights.findIndex(b => b.date === date);
             if (existingIdx !== -1) {
                 appState.bodyWeights[existingIdx].weight = weight;
@@ -2218,14 +2218,14 @@
             showToast(`Logged ${weight.toFixed(1)} lbs for ${date}`);
             persistState();
         }
-​
+
         function deleteBodyWeight(date) {
             appState.bodyWeights = appState.bodyWeights.filter(b => b.date !== date);
             recomputeRollingAvg();
             showToast(`Deleted weigh-in for ${date}`);
             persistState();
         }
-​
+
         function setWeightRange(days) {
             selectedWeightRange = days;
             document.querySelectorAll('.bw-range-btn').forEach(btn => {
@@ -2236,14 +2236,14 @@
             });
             renderWeightChart();
         }
-​
+
         function renderWeightChart() {
             const sorted = [...appState.bodyWeights].sort((a, b) => a.date.localeCompare(b.date));
             const cutoff = new Date();
             cutoff.setDate(cutoff.getDate() - selectedWeightRange);
             const cutoffISO = formatISO(cutoff);
             const filtered = sorted.filter(b => b.date >= cutoffISO);
-​
+
             const rangeLabel = selectedWeightRange === 30 ? '30D' : selectedWeightRange === 90 ? '3M' : selectedWeightRange === 180 ? '6M' : selectedWeightRange === 270 ? '9M' : '1Y';
             const deltaLabel = document.getElementById('bw-delta-label');
             if (deltaLabel) {
@@ -2258,7 +2258,7 @@
                     deltaLabel.textContent = `Log at least 2 entries in the last ${rangeLabel} to calculate trend`;
                 }
             }
-​
+
             const canvas = document.getElementById('weightChart');
             if (canvas && typeof Chart !== 'undefined') {
                 const ctx = canvas.getContext('2d');
@@ -2298,7 +2298,7 @@
                     }
                 });
             }
-​
+
             const historyBody = document.getElementById('bw-history-body');
             const historyCount = document.getElementById('bw-history-count');
             if (historyBody) {
@@ -2332,7 +2332,7 @@
                 }
             }
         }
-​
+
         // ---- CSV Export ----
         function exportCSVBackup() {
             const rows = [['Type', 'Date / Day', 'Name / Exercise', 'Category / Split / Zone', 'Value / Sets×Reps', 'Weight (lbs)', 'Notes / Avg']];
@@ -2355,7 +2355,7 @@
             URL.revokeObjectURL(url);
             showToast('CSV backup downloaded');
         }
-​
+
         function renderAll() {
             renderDashboard();
             renderHabits();
@@ -2367,7 +2367,7 @@
             updateSidebarCounters();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
-​
+
         // ---- Muscle Group Volume Tracker & SVG Body Map ----
         function renderMuscleTracker() {
             const todayISO = formatISO(new Date());
@@ -2377,7 +2377,7 @@
                 delts: 0, chest: 0, biceps: 0, core: 0, forearms: 0,
                 quads: 0, back: 0, triceps: 0, glutes: 0, hamstrings: 0, calves: 0
             };
-​
+
             let totalSets = 0;
             todayWorkouts.forEach(w => {
                 const sets = Number(w.sets) || 1;
@@ -2389,7 +2389,7 @@
                     meta.secondary || '',
                     Array.isArray(meta.muscles) ? meta.muscles.join(' ') : ''
                 ].join(' ').toLowerCase();
-​
+
                 if (text.includes('delt') || text.includes('shoulder')) counts.delts += sets;
                 if (text.includes('chest') || text.includes('pec')) counts.chest += sets;
                 if (text.includes('bicep')) counts.biceps += sets;
@@ -2402,21 +2402,21 @@
                 if (text.includes('hamstring') || text.includes('ham')) counts.hamstrings += sets;
                 if (text.includes('calv') || text.includes('calf')) counts.calves += sets;
             });
-​
+
             const totalEl = document.getElementById('muscle-tracker-total');
             if (totalEl) totalEl.textContent = `${totalSets} total set${totalSets === 1 ? '' : 's'} today`;
-​
+
             const heatColor = (n) => {
                 if (n >= 6) return '#10b981';
                 if (n >= 3) return '#059669';
                 if (n >= 1) return '#065f46';
                 return '#1e293b';
             };
-​
+
             const setFill = (selector, val) => {
                 document.querySelectorAll(selector).forEach(el => el.setAttribute('fill', heatColor(val)));
             };
-​
+
             setFill('#bm-front-delts, #bm-side-delts, #bm-rear-delts, .bm-rear-sync', counts.delts);
             setFill('#bm-chest', counts.chest);
             setFill('#bm-biceps, .bm-biceps-sync', counts.biceps);
@@ -2428,12 +2428,12 @@
             setFill('#bm-glutes', counts.glutes);
             setFill('#bm-hamstrings, .bm-hamstrings-sync', counts.hamstrings);
             setFill('#bm-calves, .bm-calves-sync', counts.calves);
-​
+
             Object.entries(counts).forEach(([key, val]) => {
                 const pt = document.getElementById(`pt-${key}`);
                 if (pt) pt.textContent = val;
             });
-​
+
             const listEl = document.getElementById('muscle-breakdown-list');
             if (listEl) {
                 const labels = {
@@ -2450,7 +2450,7 @@
                 }).join('');
             }
         }
-​
+
         // ---- Bootstrap ----
         window.addEventListener('DOMContentLoaded', () => {
             const todayStr = formatISO(new Date());
@@ -2458,7 +2458,7 @@
             const bwDateEl = document.getElementById('bw-date');
             if (woDateEl) woDateEl.value = todayStr;
             if (bwDateEl) bwDateEl.value = todayStr;
-​
+
             const confirmOk = document.getElementById('confirm-ok-btn');
             if (confirmOk) {
                 confirmOk.addEventListener('click', () => {
@@ -2467,10 +2467,10 @@
                     if (cb) cb();
                 });
             }
-​
+
             initLocalStorage();
         });
-​
+
         // Register Service Worker for installable PWA support
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
